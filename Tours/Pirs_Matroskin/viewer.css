@@ -2,10 +2,8 @@
     color-scheme: dark;
     font: 16px / 1.4 system-ui, sans-serif;
     color: #fff;
-    background: #141a1e;
-    --panel: #151c21ed;
-    --line: #ffffff30;
-    --accent: #c4f7dc;
+    background: #171717;
+    --text-shadow: 0 1px 3px #000b;
     --top: max(1rem, env(safe-area-inset-top));
     --right: max(1rem, env(safe-area-inset-right));
     --bottom: max(1rem, env(safe-area-inset-bottom));
@@ -25,7 +23,7 @@ body {
     inset: 0;
     overflow: hidden;
     isolation: isolate;
-    background: #141a1e;
+    background: #171717;
 }
 
 #panorama,
@@ -43,7 +41,7 @@ body {
 }
 
 #panorama:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid #fff;
     outline-offset: -2px;
 }
 
@@ -91,11 +89,8 @@ body {
 .scene-heading {
     top: var(--top);
     left: var(--left);
-    max-width: min(28rem, calc(100% - var(--left) - var(--right) - 2rem));
-    padding: .65rem .95rem;
-    border: 1px solid var(--line);
-    border-radius: .65rem;
-    background: var(--panel);
+    max-width: min(28rem, calc(100% - var(--left) - var(--right)));
+    text-shadow: var(--text-shadow);
     pointer-events: none;
     overflow-wrap: anywhere;
 }
@@ -108,7 +103,7 @@ body {
 
 #scene-title {
     margin: .25rem 0 0;
-    color: var(--accent);
+    color: rgb(213 213 213 / 76%);
     font-size: .88rem;
 }
 
@@ -123,19 +118,15 @@ body {
 }
 
 .status-panel > * {
-    box-sizing: border-box;
     margin: 0;
-    padding: .6rem .8rem;
-    border: 1px solid var(--line);
-    border-radius: .55rem;
-    background: var(--panel);
+    text-shadow: var(--text-shadow);
 }
 
-.status-panel noscript {
-    display: block;
+.status-panel noscript p {
+    margin: 0;
 }
 
-.status-panel:has(noscript:not(:empty)) #status {
+.status-panel:has(noscript > p) #status {
     display: none;
 }
 
@@ -148,16 +139,14 @@ body {
     gap: .3rem;
     right: var(--right);
     bottom: var(--bottom);
-    padding: .25rem;
-    border: 1px solid var(--line);
-    border-radius: .7rem;
-    background: var(--panel);
 }
 
 button {
     color: inherit;
     font: inherit;
     cursor: pointer;
+    border: 0;
+    background: transparent;
 }
 
 #view-controls button {
@@ -167,19 +156,20 @@ button {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border: 0;
-    border-radius: .45rem;
-    background: transparent;
     font-size: 1.4rem;
+    text-shadow: var(--text-shadow);
 }
 
-#view-controls button:hover,
+#view-controls button:hover {
+    opacity: .75;
+}
+
 #return-scene:hover {
-    background: #39434a;
+    text-decoration: underline;
 }
 
 button:focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 2px solid #fff;
     outline-offset: 3px;
 }
 
@@ -188,6 +178,7 @@ button:focus-visible {
     width: 1rem;
     height: 1rem;
     color: inherit;
+    filter: drop-shadow(0 1px 2px #0009);
     background:
         linear-gradient(currentColor, currentColor) top left,
         linear-gradient(currentColor, currentColor) top right,
@@ -213,39 +204,29 @@ button:focus-visible {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border: 2px solid var(--accent);
+}
+
+.tour-marker::before {
+    content: "";
+    box-sizing: border-box;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid #808080;
     border-radius: 50%;
-    background: var(--panel);
-    color: var(--accent);
-    box-shadow: 0 2px 10px #0008;
-}
-
-.tour-marker:hover, .tour-marker:focus-visible {
-    background: var(--accent);
-    color: #15241d;
-}
-
-.marker-arrow {
-    width: .56rem;
-    height: .56rem;
-    border-top: 2px solid currentColor;
-    border-right: 2px solid currentColor;
-    transform: translateX(-1px) rotate(45deg);
+    background: #fff;
 }
 
 .marker-label {
     position: absolute;
     left: 50%;
-    bottom: calc(100% + .5rem);
+    bottom: calc(50% + .85rem);
     transform: translateX(-50%);
     width: max-content;
     max-width: 13rem;
-    padding: .3rem .6rem;
-    border-radius: .4rem;
-    background: var(--panel);
     color: #fff;
     font-size: .85rem;
     text-align: center;
+    text-shadow: var(--text-shadow);
     overflow-wrap: anywhere;
     opacity: 0;
     pointer-events: none;
@@ -261,14 +242,14 @@ button:focus-visible {
     width: min(22rem, calc(100% - var(--left) - var(--right)));
     max-height: calc(100% - var(--top) - var(--bottom));
     padding: 1.15rem;
-    border: 1px solid var(--line);
-    border-radius: .75rem;
-    background: #151c21;
+    border: 0;
+    background: transparent;
     color: #fff;
+    text-shadow: var(--text-shadow);
 }
 
 #destinations::backdrop {
-    background: #141a1e99;
+    background: #0008;
 }
 
 #destinations-title {
@@ -285,18 +266,15 @@ button:focus-visible {
 #destinations form button {
     min-height: 2.75rem;
     padding: .5rem .75rem;
-    border: 1px solid var(--line);
-    border-radius: .4rem;
-    background: #23332f;
     text-align: left;
+    text-shadow: var(--text-shadow);
     overflow-wrap: anywhere;
 }
 
 #destinations form button {
     margin-top: .8rem;
-    background: transparent;
 }
 
 #destinations button:hover {
-    background: #39434a;
+    text-decoration: underline;
 }

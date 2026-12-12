@@ -82,13 +82,8 @@ function createMarker(container, { name, label, count, open }) {
     button.className = "tour-marker";
     button.setAttribute("aria-label", label);
 
-    const symbol = document.createElement("span");
-    symbol.setAttribute("aria-hidden", "true");
     if (count > 1) {
-        symbol.textContent = count;
         button.setAttribute("aria-haspopup", "dialog");
-    } else {
-        symbol.className = "marker-arrow";
     }
 
     const tooltip = document.createElement("span");
@@ -96,7 +91,7 @@ function createMarker(container, { name, label, count, open }) {
     tooltip.setAttribute("aria-hidden", "true");
     tooltip.textContent = name;
 
-    button.append(symbol, tooltip);
+    button.append(tooltip);
     button.addEventListener("click", open);
     container.append(button);
 }
