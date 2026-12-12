@@ -11,18 +11,33 @@
       "hotspots": [
         {
           "target": "Pirs_Matroskin_2",
-          "yaw": 11.255478011006417,
-          "pitch": 0.2527416539223233
+          "yaw": 13.951072468227034,
+          "pitch": 0.4710466475859181,
+          "distance": 13.65469797885129
         },
         {
           "target": "Pirs_Matroskin_3",
           "yaw": 34.07546753207462,
-          "pitch": 12.150028668280624
+          "pitch": 12.150028668280624,
+          "distance": 18.677613950965636
         },
         {
           "target": "Pirs_Matroskin_4",
           "yaw": -57.75050544664669,
-          "pitch": 30.698826743977293
+          "pitch": 30.698826743977293,
+          "distance": 15.410615260029115
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -34.77134714420445,
+          "pitch": -0.8097800162132397,
+          "distance": 61.933041771793185
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -50.86697734151747,
+          "pitch": 17.6218068776415,
+          "distance": 55.086400641578784
         }
       ]
     },
@@ -33,13 +48,45 @@
       "hotspots": [
         {
           "target": "Pirs_Matroskin_1",
-          "yaw": -168.74452198899357,
-          "pitch": -0.2527416539223233
+          "yaw": -166.048927531773,
+          "pitch": -0.4710466475859181,
+          "distance": 13.65469797885129
         },
         {
           "target": "Pirs_Matroskin_3",
-          "yaw": 75.69969462295543,
-          "pitch": 26.25492810924463
+          "yaw": 74.89586859046369,
+          "pitch": 27.985261127075066,
+          "distance": 8.138318692465706
+        },
+        {
+          "target": "Pirs_Matroskin_5",
+          "yaw": -7.713767842168225,
+          "pitch": -0.23295572928135086,
+          "distance": 18.10563324184665
+        },
+        {
+          "target": "Pirs_Matroskin_6",
+          "yaw": -7.112358602686937,
+          "pitch": -0.6714433106291728,
+          "distance": 32.66142030978064
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -21.06682401672021,
+          "pitch": -1.5616048957531772,
+          "distance": 41.5030690029293
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -65.69000215858057,
+          "pitch": 18.92944361016753,
+          "distance": 51.06047202987856
+        },
+        {
+          "target": "Pirs_Matroskin_11",
+          "yaw": 136.78843202910176,
+          "pitch": 21.60995136867596,
+          "distance": 13.568074922008405
         }
       ]
     },
@@ -51,17 +98,44 @@
         {
           "target": "Pirs_Matroskin_1",
           "yaw": 179.76238620313885,
-          "pitch": -12.098104902584616
+          "pitch": -12.098104902584616,
+          "distance": 18.677613950965636
         },
         {
           "target": "Pirs_Matroskin_2",
-          "yaw": -138.60439587780095,
-          "pitch": -26.103216453029425
+          "yaw": -139.40357950523938,
+          "pitch": -27.834858251758927,
+          "distance": 8.138318692465706
         },
         {
           "target": "Pirs_Matroskin_4",
           "yaw": -144.95807881836203,
-          "pitch": 9.894141066946343
+          "pitch": 9.894141066946343,
+          "distance": 23.235817080127923
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -104.88112440097177,
+          "pitch": 13.44724427379928,
+          "distance": 55.52684332386949
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -146.79377656860646,
+          "pitch": 13.254892410628802,
+          "distance": 57.06527907089786
+        },
+        {
+          "target": "Pirs_Matroskin_11",
+          "yaw": 136.90742364856493,
+          "pitch": 5.929232607191178,
+          "distance": 11.257840449704188
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": -159.08349811282824,
+          "pitch": -13.586899279628975,
+          "distance": 22.017812973471404
         }
       ]
     },
@@ -73,16 +147,587 @@
         {
           "target": "Pirs_Matroskin_1",
           "yaw": 98.24856260526204,
-          "pitch": -30.85927951738321
+          "pitch": -30.85927951738321,
+          "distance": 15.410615260029115
         },
         {
           "target": "Pirs_Matroskin_3",
           "yaw": 45.51284251474389,
-          "pitch": -9.647871998602179
+          "pitch": -9.647871998602179,
+          "distance": 23.235817080127923
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -24.377498183246697,
+          "pitch": -10.894693861837508,
+          "distance": 45.76819461421467
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -52.656568312199205,
+          "pitch": -9.655323564513603,
+          "distance": 50.75438013577063
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -72.45573608251195,
+          "pitch": 12.808843560888706,
+          "distance": 40.35130186190631
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -137.62287868775329,
+          "pitch": 15.293542132656668,
+          "distance": 33.916045599522455
+        },
+        {
+          "target": "Pirs_Matroskin_11",
+          "yaw": 73.53557240572866,
+          "pitch": -6.781522803958786,
+          "distance": 23.493641206084014
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": 112.8251607725811,
+          "pitch": -58.445764109920134,
+          "distance": 10.762793203119326
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": -8.637309941721742,
+          "pitch": -27.933043520837515,
+          "distance": 19.578759100190435
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": -17.415808824060136,
+          "pitch": -13.108735731917553,
+          "distance": 39.585029731672826
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_5",
+      "title": "Pirs_Matroskin_5",
+      "image": "panoramas/0005.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": 172.2862321578318,
+          "pitch": 0.23295572928135086,
+          "distance": 18.10563324184665
+        },
+        {
+          "target": "Pirs_Matroskin_6",
+          "yaw": -6.364289915139742,
+          "pitch": -1.2166443331289596,
+          "distance": 14.559212934895312
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -61.46056378217133,
+          "pitch": -1.2713064216883088,
+          "distance": 41.193161194027844
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": -134.8063629710551,
+          "pitch": -7.674506024574573,
+          "distance": 10.708765512247918
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_6",
+      "title": "Pirs_Matroskin_6",
+      "image": "panoramas/0006.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": 172.88764139731308,
+          "pitch": 0.6714433106291728,
+          "distance": 32.66142030978064
+        },
+        {
+          "target": "Pirs_Matroskin_5",
+          "yaw": 173.63571008486028,
+          "pitch": 1.2166443331289596,
+          "distance": 14.559212934895312
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -59.87588742013093,
+          "pitch": -3.4077069687751957,
+          "distance": 12.588786872345386
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -81.4291510258436,
+          "pitch": -0.9912343680194882,
+          "distance": 34.96089826059537
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": -93.0366776511853,
+          "pitch": -9.616231555843775,
+          "distance": 6.231252237164584
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_7",
+      "title": "Pirs_Matroskin_7",
+      "image": "panoramas/0007.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": -111.05759770165407,
+          "pitch": 1.3885871718041138,
+          "distance": 41.5030690029293
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -90.47025404397671,
+          "pitch": 10.897031935811777,
+          "distance": 45.76819461421467
+        },
+        {
+          "target": "Pirs_Matroskin_6",
+          "yaw": -149.85178414433798,
+          "pitch": 3.516468178234299,
+          "distance": 12.588786872345386
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -2.653072370050075,
+          "pitch": 0.03234554072074942,
+          "distance": 23.72182248314287
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -32.95073002676761,
+          "pitch": 26.626997088943813,
+          "distance": 38.919762650929506
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -63.001435445241064,
+          "pitch": 14.967037421081073,
+          "distance": 67.53056143745484
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": -94.98974661430029,
+          "pitch": -0.5805990997622488,
+          "distance": 49.227704703733714
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": -99.94995024307735,
+          "pitch": -0.9891369693136306,
+          "distance": 28.685372823292496
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": -125.53594370632014,
+          "pitch": -2.127145969597723,
+          "distance": 8.153881297229123
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_8",
+      "title": "Pirs_Matroskin_8",
+      "image": "panoramas/0008.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_1",
+          "yaw": -124.76649816457899,
+          "pitch": 0.7338052996755335,
+          "distance": 61.933041771793185
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -118.76200945436213,
+          "pitch": 9.799953015787537,
+          "distance": 50.75438013577063
+        },
+        {
+          "target": "Pirs_Matroskin_5",
+          "yaw": -151.45186530563805,
+          "pitch": 1.3914590111985599,
+          "distance": 41.193161194027844
+        },
+        {
+          "target": "Pirs_Matroskin_6",
+          "yaw": -171.42325969375673,
+          "pitch": 1.2435722252699375,
+          "distance": 34.96089826059537
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": 177.34692762994993,
+          "pitch": -0.03234554072074942,
+          "distance": 23.72182248314287
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -72.85601590840577,
+          "pitch": 43.05538217644781,
+          "distance": 25.53032661178264
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -84.0735100398679,
+          "pitch": 16.906081427471225,
+          "distance": 59.92795917205377
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": -120.26760861470436,
+          "pitch": -0.5287153982040561,
+          "distance": 55.509671930286586
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": -136.5402160405539,
+          "pitch": -0.7381654219266446,
+          "distance": 39.47678601850732
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": -168.98846322806006,
+          "pitch": -0.6251263701609248,
+          "distance": 28.967288922270647
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_9",
+      "title": "Pirs_Matroskin_9",
+      "image": "panoramas/0009.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_1",
+          "yaw": 65.5473196349926,
+          "pitch": -19.594089486721266,
+          "distance": 55.086400641578784
+        },
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": 50.61382421671765,
+          "pitch": -21.753439195854767,
+          "distance": 51.06047202987856
+        },
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 45.38811725897066,
+          "pitch": -16.341398369445223,
+          "distance": 55.52684332386949
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": 67.53225703449772,
+          "pitch": -14.446408115758857,
+          "distance": 40.35130186190631
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -8.156220366302461,
+          "pitch": -31.039756576250326,
+          "distance": 38.919762650929506
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -51.066446419813225,
+          "pitch": -45.87421115818484,
+          "distance": 25.53032661178264
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": 115.75559237542133,
+          "pitch": 1.828422801991142,
+          "distance": 39.207866042970956
+        },
+        {
+          "target": "Pirs_Matroskin_11",
+          "yaw": 54.80090284384026,
+          "pitch": -13.47551227794715,
+          "distance": 61.250899670279956
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": 68.88815399188246,
+          "pitch": -23.517702022037536,
+          "distance": 48.47165126713242
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": 42.035004324798955,
+          "pitch": -30.31982964912326,
+          "distance": 39.686872486349976
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": 5.44716779402087,
+          "pitch": -30.649637061938407,
+          "distance": 40.21649101926153
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_10",
+      "title": "Pirs_Matroskin_10",
+      "image": "panoramas/0010.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 2.772458766855877,
+          "pitch": -17.199334081599627,
+          "distance": 57.06527907089786
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": 1.4599795344346462,
+          "pitch": -19.493180223213237,
+          "distance": 33.916045599522455
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -38.656625678915596,
+          "pitch": -18.402981103149823,
+          "distance": 67.53056143745484
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -60.141682760625145,
+          "pitch": -19.067108372112834,
+          "distance": 59.92795917205377
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -64.24440762457868,
+          "pitch": -1.828422801991142,
+          "distance": 39.207866042970956
+        },
+        {
+          "target": "Pirs_Matroskin_11",
+          "yaw": 14.59968137664547,
+          "pitch": -16.303606201136457,
+          "distance": 55.30022070842386
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": 10.574291157494983,
+          "pitch": -31.49721509675393,
+          "distance": 39.41518751491533
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": -16.220074201692416,
+          "pitch": -25.69736190748236,
+          "distance": 49.089269791792645
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": -31.87826902317052,
+          "pitch": -19.742214417855887,
+          "distance": 64.39771967576552
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_11",
+      "title": "Pirs_Matroskin_11",
+      "image": "panoramas/0011.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": 0.9418836883543874,
+          "pitch": -16.44211080519472,
+          "distance": 13.568074922008405
+        },
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 35.19458784650828,
+          "pitch": -1.668524140753999,
+          "distance": 11.257840449704188
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -38.98950383532628,
+          "pitch": 10.641685024942767,
+          "distance": 23.493641206084014
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -17.390389360356906,
+          "pitch": 15.758611473256298,
+          "distance": 61.250899670279956
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -57.77295872860967,
+          "pitch": 14.912474406900271,
+          "distance": 55.30022070842386
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_12",
+      "title": "Pirs_Matroskin_12",
+      "image": "panoramas/0012.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 61.443532326877516,
+          "pitch": 13.86787999487853,
+          "distance": 22.017812973471404
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -37.17483583923653,
+          "pitch": 58.44576193043775,
+          "distance": 10.762793203119326
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": 1.1640273785292776,
+          "pitch": 0.6064748878089499,
+          "distance": 49.227704703733714
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -24.11419788616077,
+          "pitch": 0.6801130924441284,
+          "distance": 55.509671930286586
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -41.795083693795064,
+          "pitch": 21.948377840416377,
+          "distance": 48.47165126713242
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -98.90194461868288,
+          "pitch": 27.36471169975034,
+          "distance": 39.41518751491533
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": 8.008366850062322,
+          "pitch": -4.268868267567083e-06,
+          "distance": 20.79985372418541
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_13",
+      "title": "Pirs_Matroskin_13",
+      "image": "panoramas/0013.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -158.63731075171577,
+          "pitch": 27.933053296430774,
+          "distance": 19.578759100190435
+        },
+        {
+          "target": "Pirs_Matroskin_5",
+          "yaw": 51.373512064470894,
+          "pitch": 7.886290345898779,
+          "distance": 10.708765512247918
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -3.7940329756815756,
+          "pitch": 1.040826490521576,
+          "distance": 28.685372823292496
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -40.38648934290916,
+          "pitch": 0.9563582083667871,
+          "distance": 39.47678601850732
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -68.53524296598373,
+          "pitch": 27.161886043746392,
+          "distance": 39.686872486349976
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -124.76284987299928,
+          "pitch": 21.658186343662834,
+          "distance": 49.089269791792645
+        },
+        {
+          "target": "Pirs_Matroskin_12",
+          "yaw": -171.99163314993768,
+          "pitch": 4.268868267567083e-06,
+          "distance": 20.79985372418541
+        },
+        {
+          "target": "Pirs_Matroskin_14",
+          "yaw": 5.5706789065789835,
+          "pitch": 0.5130104522758169,
+          "distance": 21.621026186247366
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_14",
+      "title": "Pirs_Matroskin_14",
+      "image": "panoramas/0014.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -167.41581035481917,
+          "pitch": 13.108738430095231,
+          "distance": 39.585029731672826
+        },
+        {
+          "target": "Pirs_Matroskin_6",
+          "yaw": 93.16494415380852,
+          "pitch": 9.631754335310559,
+          "distance": 6.231252237164584
+        },
+        {
+          "target": "Pirs_Matroskin_7",
+          "yaw": -29.375800192993598,
+          "pitch": 2.3017619321885254,
+          "distance": 8.153881297229123
+        },
+        {
+          "target": "Pirs_Matroskin_8",
+          "yaw": -72.83701970963513,
+          "pitch": 0.92040241213036,
+          "distance": 28.967288922270647
+        },
+        {
+          "target": "Pirs_Matroskin_9",
+          "yaw": -103.8155174115532,
+          "pitch": 26.466911356260102,
+          "distance": 40.21649101926153
+        },
+        {
+          "target": "Pirs_Matroskin_10",
+          "yaw": -140.21603628134648,
+          "pitch": 16.16047104743966,
+          "distance": 64.39771967576552
+        },
+        {
+          "target": "Pirs_Matroskin_13",
+          "yaw": -174.42932109342104,
+          "pitch": -0.5130104522758169,
+          "distance": 21.621026186247366
         }
       ]
     }
   ],
+  "catalog": "../../index.html",
   "map": {
     "image": "map.png",
     "points": [
@@ -93,8 +738,8 @@
       },
       {
         "id": "Pirs_Matroskin_2",
-        "x": 0.3657757043838501,
-        "y": 0.6604454219341278
+        "x": 0.3662705570459366,
+        "y": 0.673058271408081
       },
       {
         "id": "Pirs_Matroskin_3",
@@ -105,6 +750,41 @@
         "id": "Pirs_Matroskin_4",
         "x": 0.3103906661272049,
         "y": 0.39745549857616425
+      },
+      {
+        "id": "Pirs_Matroskin_5",
+        "x": 0.5357990004122257,
+        "y": 0.6340496987104416
+      },
+      {
+        "id": "Pirs_Matroskin_6",
+        "x": 0.6724354922771454,
+        "y": 0.6091173738241196
+      },
+      {
+        "id": "Pirs_Matroskin_7",
+        "x": 0.7339591979980469,
+        "y": 0.40665973722934723
+      },
+      {
+        "id": "Pirs_Matroskin_11",
+        "x": 0.27775533497333527,
+        "y": 0.8323447108268738
+      },
+      {
+        "id": "Pirs_Matroskin_12",
+        "x": 0.27105003595352173,
+        "y": 0.46873636543750763
+      },
+      {
+        "id": "Pirs_Matroskin_13",
+        "x": 0.4668199419975281,
+        "y": 0.48931343853473663
+      },
+      {
+        "id": "Pirs_Matroskin_14",
+        "x": 0.6705813407897949,
+        "y": 0.4933725744485855
       }
     ]
   }

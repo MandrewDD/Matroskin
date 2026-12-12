@@ -1,7 +1,7 @@
 "use strict";
 
 const panorama = document.getElementById("panorama");
-const title = document.getElementById("tour-title");
+const catalogLink = document.getElementById("catalog-link");
 const sceneTitle = document.getElementById("scene-title");
 const status = document.getElementById("status");
 const returnScene = document.getElementById("return-scene");
@@ -141,23 +141,36 @@ function createMap(data, base, scenes, openScene, chooseScene) {
 
 function groupHotspots(hotspots) {
     const groups = new Map();
-    for (const { yaw, pitch, target } of hotspots) {
+    for (const { yaw, pitch, target, distance } of hotspots) {
         const pitchKey = Math.round(pitch * 1000);
         const yawKey = ((Math.round(yaw * 1000) % 360000) + 360000) % 360000;
         const key = `${pitchKey}:${Math.abs(pitchKey) === 90000 ? 0 : yawKey}`;
         if (!groups.has(key)) {
-            groups.set(key, { yaw, pitch, targets: [] });
+            groups.set(key, { yaw, pitch, targets: [], nearestDistance: Infinity });
         }
-        groups.get(key).targets.push(target);
+        const group = groups.get(key);
+        group.targets.push(target);
+        if (Number.isFinite(distance) && distance > 0) {
+            group.nearestDistance = Math.min(group.nearestDistance, distance);
+        }
     }
     return groups.values();
 }
 
-function createMarker(container, { name, label, count, open, highlight }) {
+function markerScale(distance) {
+    if (!Number.isFinite(distance)) {
+        return 1;
+    }
+    const logDistance = Math.log10(Math.min(100, Math.max(1, distance)));
+    return logDistance <= 1 ? 3 - 2 * logDistance : 1 - .75 * (logDistance - 1);
+}
+
+function createMarker(container, { name, label, count, scale, open, highlight }) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tour-marker";
     button.setAttribute("aria-label", label);
+    button.style.setProperty("--marker-scale", scale);
 
     if (count > 1) {
         button.setAttribute("aria-haspopup", "dialog");
@@ -232,7 +245,7 @@ function createViewer(tour, scenes, base) {
 
     for (const scene of scenes.values()) {
         const hotSpots = [];
-        for (const { yaw, pitch, targets } of groupHotspots(scene.hotspots)) {
+        for (const { yaw, pitch, targets, nearestDistance } of groupHotspots(scene.hotspots)) {
             const count = targets.length;
             const name = count === 1 ? scenes.get(targets[0]).title : `${count} destinations`;
             hotSpots.push({
@@ -244,6 +257,7 @@ function createViewer(tour, scenes, base) {
                     name,
                     label: count === 1 ? `Go to ${name}` : `Choose from ${name}`,
                     count,
+                    scale: markerScale(nearestDistance),
                     open: count === 1 ? () => openScene(targets[0]) : () => chooseScene(targets),
                     highlight: points.size ? (button, active) => {
                         if (active) {
@@ -359,7 +373,11 @@ async function openTour() {
         return;
     }
 
-    title.textContent = tour.title;
+    catalogLink.textContent = tour.title;
+    if (tour.catalog === "../../index.html") {
+        catalogLink.href = tour.catalog;
+        catalogLink.title = "Back to tour catalog";
+    }
     document.title = tour.title;
     createViewer(tour, scenes, base);
 }

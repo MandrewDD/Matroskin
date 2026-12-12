@@ -13,6 +13,12 @@
     --view-controls-width: calc(3 * var(--view-control-size) + 2 * var(--view-control-gap));
 }
 
+@property --map-scale {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 1;
+}
+
 body {
     margin: 0;
 }
@@ -104,6 +110,16 @@ body {
     line-height: 1.25;
 }
 
+#catalog-link[href] {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: auto;
+}
+
+#catalog-link[href]:is(:hover, :focus-visible) {
+    text-decoration: underline;
+}
+
 #scene-title {
     margin: .25rem 0 0;
     color: rgb(213 213 213 / 76%);
@@ -145,8 +161,23 @@ body {
 }
 
 #map-controls {
+    --map-scale: 1;
+    --map-opacity: .2;
     display: grid;
     justify-items: end;
+    transition: --map-scale 140ms ease-out;
+}
+
+#map-controls:has(:focus-visible) {
+    --map-scale: 2;
+    --map-opacity: 1;
+}
+
+@media (hover: hover) {
+    #map-controls:hover {
+        --map-scale: 2;
+        --map-opacity: 1;
+    }
 }
 
 #toggle-map {
@@ -177,17 +208,16 @@ body {
 #tour-map {
     position: relative;
     pointer-events: auto;
-    opacity: .2;
+    opacity: var(--map-opacity);
     transition: opacity 140ms ease-out;
 }
 
-#map-controls:hover #tour-map,
-#map-controls:has(:focus-visible) #tour-map,
 #tour-map:active {
     opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    #map-controls,
     #tour-map {
         transition: none;
     }
@@ -195,13 +225,13 @@ body {
 
 #map-image {
     display: block;
-    zoom: 2;
+    zoom: var(--map-scale);
     max-width: min(
         22rem,
         38vw,
-        calc((100vw - var(--left) - var(--right) - var(--view-controls-width) - .5rem) / 2)
+        calc((100vw - var(--left) - var(--right) - var(--view-controls-width) - .5rem) / var(--map-scale))
     );
-    max-height: min(15rem, calc((50dvh - var(--bottom) - .5rem) / 2));
+    max-height: min(15rem, 36vh, calc((50dvh - var(--bottom) - .5rem) / var(--map-scale)));
 }
 
 #map-points {
@@ -310,20 +340,21 @@ button:focus-visible {
 }
 
 .tour-marker {
+    --marker-diameter: calc(1.125rem * var(--marker-scale, 1));
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: max(2.75rem, var(--marker-diameter));
+    height: max(2.75rem, var(--marker-diameter));
     padding: 0;
 }
 
 .tour-marker::before {
     content: "";
     box-sizing: border-box;
-    width: 1.125rem;
-    height: 1.125rem;
-    border: 2px solid #808080;
+    width: var(--marker-diameter);
+    height: var(--marker-diameter);
+    border: min(2px, calc(2px * var(--marker-scale, 1))) solid #808080;
     border-radius: 50%;
     background: #fff;
 }
@@ -331,7 +362,7 @@ button:focus-visible {
 .marker-label {
     position: absolute;
     left: 50%;
-    bottom: calc(50% + .85rem);
+    bottom: calc(50% + var(--marker-diameter) / 2 + .2875rem);
     transform: translateX(-50%);
     width: max-content;
     max-width: 13rem;
