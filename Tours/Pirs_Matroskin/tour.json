@@ -39,7 +39,8 @@
           "pitch": 17.6218068776415,
           "distance": 55.086400641578784
         }
-      ]
+      ],
+      "preview": "previews/0001.jpg"
     },
     {
       "id": "Pirs_Matroskin_2",
@@ -88,7 +89,8 @@
           "pitch": 21.60995136867596,
           "distance": 13.568074922008405
         }
-      ]
+      ],
+      "preview": "previews/0002.jpg"
     },
     {
       "id": "Pirs_Matroskin_3",
@@ -137,7 +139,8 @@
           "pitch": -13.586899279628975,
           "distance": 22.017812973471404
         }
-      ]
+      ],
+      "preview": "previews/0003.jpg"
     },
     {
       "id": "Pirs_Matroskin_4",
@@ -204,7 +207,8 @@
           "pitch": -13.108735731917553,
           "distance": 39.585029731672826
         }
-      ]
+      ],
+      "preview": "previews/0004.jpg"
     },
     {
       "id": "Pirs_Matroskin_5",
@@ -235,7 +239,8 @@
           "pitch": -7.674506024574573,
           "distance": 10.708765512247918
         }
-      ]
+      ],
+      "preview": "previews/0005.jpg"
     },
     {
       "id": "Pirs_Matroskin_6",
@@ -272,7 +277,8 @@
           "pitch": -9.616231555843775,
           "distance": 6.231252237164584
         }
-      ]
+      ],
+      "preview": "previews/0006.jpg"
     },
     {
       "id": "Pirs_Matroskin_7",
@@ -333,7 +339,8 @@
           "pitch": -2.127145969597723,
           "distance": 8.153881297229123
         }
-      ]
+      ],
+      "preview": "previews/0007.jpg"
     },
     {
       "id": "Pirs_Matroskin_8",
@@ -400,7 +407,8 @@
           "pitch": -0.6251263701609248,
           "distance": 28.967288922270647
         }
-      ]
+      ],
+      "preview": "previews/0008.jpg"
     },
     {
       "id": "Pirs_Matroskin_9",
@@ -473,7 +481,8 @@
           "pitch": -30.649637061938407,
           "distance": 40.21649101926153
         }
-      ]
+      ],
+      "preview": "previews/0009.jpg"
     },
     {
       "id": "Pirs_Matroskin_10",
@@ -534,7 +543,8 @@
           "pitch": -19.742214417855887,
           "distance": 64.39771967576552
         }
-      ]
+      ],
+      "preview": "previews/0010.jpg"
     },
     {
       "id": "Pirs_Matroskin_11",
@@ -571,7 +581,8 @@
           "pitch": 14.912474406900271,
           "distance": 55.30022070842386
         }
-      ]
+      ],
+      "preview": "previews/0011.jpg"
     },
     {
       "id": "Pirs_Matroskin_12",
@@ -620,7 +631,8 @@
           "pitch": -4.268868267567083e-06,
           "distance": 20.79985372418541
         }
-      ]
+      ],
+      "preview": "previews/0012.jpg"
     },
     {
       "id": "Pirs_Matroskin_13",
@@ -675,7 +687,8 @@
           "pitch": 0.5130104522758169,
           "distance": 21.621026186247366
         }
-      ]
+      ],
+      "preview": "previews/0013.jpg"
     },
     {
       "id": "Pirs_Matroskin_14",
@@ -724,7 +737,8 @@
           "pitch": -0.5130104522758169,
           "distance": 21.621026186247366
         }
-      ]
+      ],
+      "preview": "previews/0014.jpg"
     }
   ],
   "catalog": "../../index.html",

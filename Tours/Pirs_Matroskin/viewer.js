@@ -4,6 +4,7 @@ const panorama = document.getElementById("panorama");
 const catalogLink = document.getElementById("catalog-link");
 const sceneTitle = document.getElementById("scene-title");
 const status = document.getElementById("status");
+const qualityStatus = document.getElementById("quality-status");
 const returnScene = document.getElementById("return-scene");
 const controls = document.getElementById("view-controls");
 const fullscreen = document.getElementById("fullscreen");
@@ -36,6 +37,60 @@ function mediaUrl(path, base) {
     return url.href;
 }
 
+function previewUrl(path, base) {
+    try {
+        return mediaUrl(path, base);
+    } catch {
+        return undefined;
+    }
+}
+
+async function decodePanorama(url, signal) {
+    const response = await fetch(url, { signal });
+    if (!response.ok) {
+        throw new Error(`Panorama request failed with HTTP ${response.status}.`);
+    }
+    const image = new Image();
+    image.src = URL.createObjectURL(await response.blob());
+    try {
+        await image.decode();
+        signal.throwIfAborted();
+        return image;
+    } catch (error) {
+        URL.revokeObjectURL(image.src);
+        throw error;
+    }
+}
+
+function renderPanorama(viewer, image) {
+    const renderer = viewer.getRenderer();
+    const radians = Math.PI / 180;
+    const { pitch, yaw, hfov, roll } = viewer.getConfig();
+    renderer.init(image, "equirectangular", false, 2 * Math.PI, Math.PI, 0, () => {
+        renderer.render(pitch * radians, yaw * radians, hfov * radians, { roll: roll * radians });
+    }, {});
+}
+
+function replacePanoramaTexture(viewer, image, preview) {
+    const canvas = viewer.getRenderer().getCanvas();
+    const gl = canvas.getContext("experimental-webgl");
+    if (!gl || gl.isContextLost()) {
+        throw new Error("The viewer's WebGL context is unavailable.");
+    }
+    const maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    // Pannellum splits a wide texture into at most two parts.
+    if (Math.max(image.width / 2, image.height) > maxTextureSize) {
+        throw new Error("The full panorama exceeds this device's WebGL texture size.");
+    }
+    try {
+        renderPanorama(viewer, image);
+    } catch (error) {
+        // Renderer.init discards the old texture before uploading the new one.
+        renderPanorama(viewer, preview);
+        throw error;
+    }
+}
+
 function readScenes(tour, base) {
     requireTour(
         tour?.generator === "smart-tour" && tour.version === 1,
@@ -52,7 +107,9 @@ function readScenes(tour, base) {
                 typeof scene.title === "string" && Array.isArray(scene.hotspots),
             "The tour contains an invalid or duplicate scene. Export it again from Smart Tour.",
         );
-        scenes.set(scene.id, { ...scene, image: mediaUrl(scene.image, base) });
+        const image = mediaUrl(scene.image, base);
+        const preview = previewUrl(scene.preview, base);
+        scenes.set(scene.id, { ...scene, image, preview: preview === image ? undefined : preview });
     }
     requireTour(scenes.has(tour.start), "The starting scene is missing from this tour.");
     for (const scene of scenes.values()) {
@@ -212,12 +269,77 @@ function createMarker(container, { name, label, count, scale, open, highlight })
 function createViewer(tour, scenes, base) {
     const options = Object.create(null);
     let activeScene;
+    let qualityRequest;
+
+    function cancelQualityRequest() {
+        if (qualityRequest) {
+            qualityRequest.controller.abort();
+            if (qualityRequest.preview) {
+                URL.revokeObjectURL(qualityRequest.preview.src);
+            }
+            qualityRequest = undefined;
+        }
+        qualityStatus.hidden = true;
+    }
+
+    async function loadScene(id) {
+        if (viewer.isLoaded() === false) {
+            return;
+        }
+        cancelQualityRequest();
+        const scene = scenes.get(id);
+        if (!scene.preview) {
+            viewer.loadScene(id);
+            return;
+        }
+        const request = { id, controller: new AbortController() };
+        qualityRequest = request;
+        const { signal } = request.controller;
+        try {
+            request.preview = await decodePanorama(scene.preview, signal);
+        } catch (error) {
+            if (signal.aborted) {
+                return;
+            }
+            console.warn("Could not load the panorama preview.", error);
+            cancelQualityRequest();
+            viewer.loadScene(id);
+            return;
+        }
+        viewer.addScene(id, { ...options[id], panorama: request.preview.src });
+        viewer.loadScene(id);
+    }
+
+    async function improveQuality(request) {
+        const scene = scenes.get(request.id);
+        const { signal } = request.controller;
+        qualityStatus.hidden = false;
+        let image;
+        try {
+            image = await decodePanorama(scene.image, signal);
+            signal.throwIfAborted();
+            replacePanoramaTexture(viewer, image, request.preview);
+        } catch (error) {
+            if (!signal.aborted) {
+                console.warn("Could not improve panorama quality.", error);
+                showStatus("The full-quality panorama is unavailable.");
+            }
+        } finally {
+            if (image) {
+                URL.revokeObjectURL(image.src);
+            }
+            if (qualityRequest === request) {
+                cancelQualityRequest();
+            }
+        }
+    }
+
     const openScene = (id) => {
         if (id === activeScene && viewer.isLoaded()) {
             return;
         }
         panorama.focus({ preventScroll: true });
-        viewer.loadScene(id);
+        void loadScene(id);
     };
     const chooseScene = (targets) => {
         const buttons = targets.map((id) => {
@@ -304,17 +426,48 @@ function createViewer(tour, scenes, base) {
         sceneTitle.textContent = scenes.get(activeScene).title;
         controls.hidden = false;
         showStatus("");
+        if (qualityRequest?.id === activeScene) {
+            viewer.addScene(activeScene, { ...options[activeScene], panorama: scenes.get(activeScene).image });
+            void improveQuality(qualityRequest);
+        }
     });
     viewer.on("error", (message) => {
+        if (qualityRequest?.id === viewer.getScene()) {
+            const { id } = qualityRequest;
+            viewer.addScene(id, { ...options[id], panorama: scenes.get(id).image });
+            cancelQualityRequest();
+        }
+        viewer.stopOrientation();
         controls.hidden = true;
         returnScene.hidden = !activeScene || activeScene === viewer.getScene();
         showStatus(message);
     });
     returnScene.addEventListener("click", () => openScene(activeScene));
 
-    const zoom = (step) => viewer.setHfov(viewer.getHfov() + step, reducedMotion.matches ? 0 : 160);
+    const zoom = (step) => {
+        // Pannellum skips zoom animations while tracking the device orientation.
+        const duration = reducedMotion.matches || viewer.isOrientationActive() ? 0 : 160;
+        viewer.setHfov(viewer.getHfov() + step, duration);
+    };
     document.getElementById("zoom-in").addEventListener("click", () => zoom(-15));
     document.getElementById("zoom-out").addEventListener("click", () => zoom(15));
+
+    if (viewer.isOrientationSupported()) {
+        const gyro = document.getElementById("gyro");
+        const orientationControl = panorama.querySelector(".pnlm-orientation-button");
+        // Pannellum updates its own button after permission and when manual input stops orientation.
+        new MutationObserver(() => {
+            gyro.setAttribute("aria-pressed", String(viewer.isOrientationActive()));
+        }).observe(orientationControl, { attributeFilter: ["class"] });
+        gyro.addEventListener("click", () => {
+            if (viewer.isOrientationActive()) {
+                viewer.stopOrientation();
+            } else {
+                viewer.startOrientation();
+            }
+        });
+        gyro.hidden = false;
+    }
 
     if (document.fullscreenEnabled && tourSurface.requestFullscreen) {
         fullscreen.hidden = false;
@@ -338,7 +491,7 @@ function createViewer(tour, scenes, base) {
     }
 
     // Load after subscribing so every scene load uses the same status handlers.
-    viewer.loadScene(tour.start);
+    void loadScene(tour.start);
 }
 
 async function openTour() {
