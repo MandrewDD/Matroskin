@@ -8,6 +8,9 @@
     --right: max(1rem, env(safe-area-inset-right));
     --bottom: max(1rem, env(safe-area-inset-bottom));
     --left: max(1rem, env(safe-area-inset-left));
+    --view-control-size: 2.75rem;
+    --view-control-gap: .3rem;
+    --view-controls-width: calc(3 * var(--view-control-size) + 2 * var(--view-control-gap));
 }
 
 body {
@@ -116,8 +119,11 @@ body {
     bottom: var(--bottom);
     display: grid;
     justify-items: start;
-    max-width: min(27rem, calc(100% - var(--left) - var(--right)));
     pointer-events: none;
+}
+
+.status-panel {
+    max-width: min(27rem, calc(100vw - var(--left) - var(--right)));
 }
 
 .status-panel > * {
@@ -171,12 +177,31 @@ body {
 #tour-map {
     position: relative;
     pointer-events: auto;
+    opacity: .2;
+    transition: opacity 140ms ease-out;
+}
+
+#map-controls:hover #tour-map,
+#map-controls:has(:focus-visible) #tour-map,
+#tour-map:active {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #tour-map {
+        transition: none;
+    }
 }
 
 #map-image {
     display: block;
-    max-width: min(22rem, 38vw);
-    max-height: min(15rem, 36vh);
+    zoom: 2;
+    max-width: min(
+        22rem,
+        38vw,
+        calc((100vw - var(--left) - var(--right) - var(--view-controls-width) - .5rem) / 2)
+    );
+    max-height: min(15rem, calc((50dvh - var(--bottom) - .5rem) / 2));
 }
 
 #map-points {
@@ -204,10 +229,6 @@ body {
     background: #fff;
 }
 
-.map-point[aria-current="location"]::before {
-    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #444;
-}
-
 .map-point:hover::before,
 .map-point:focus-visible::before,
 .map-point[data-highlighted]::before {
@@ -215,9 +236,19 @@ body {
     background: #222;
 }
 
+.map-point[aria-current="location"]::before {
+    border-color: #fff;
+    background: #a855f7;
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #444;
+}
+
+.map-point[aria-current="location"][data-highlighted]::before {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 4px #444;
+}
+
 #view-controls {
     display: flex;
-    gap: .3rem;
+    gap: var(--view-control-gap);
     right: var(--right);
     bottom: var(--bottom);
 }
@@ -234,8 +265,8 @@ button {
     display: grid;
     place-items: center;
     box-sizing: border-box;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: var(--view-control-size);
+    height: var(--view-control-size);
     padding: 0;
     font-size: 1.4rem;
     text-shadow: var(--text-shadow);
