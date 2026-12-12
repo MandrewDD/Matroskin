@@ -1,0 +1,86 @@
+{
+  "generator": "smart-tour",
+  "version": 1,
+  "title": "Pirs_Matroskin",
+  "start": "Pirs_Matroskin_1",
+  "scenes": [
+    {
+      "id": "Pirs_Matroskin_1",
+      "title": "Pirs_Matroskin_1",
+      "image": "panoramas/0001.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": 11.255478011006417,
+          "pitch": 0.2527416539223233
+        },
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 34.07546753207462,
+          "pitch": 12.150028668280624
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -57.75050544664669,
+          "pitch": 30.698826743977293
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_2",
+      "title": "Pirs_Matroskin_2",
+      "image": "panoramas/0002.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_1",
+          "yaw": -168.74452198899357,
+          "pitch": -0.2527416539223233
+        },
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 75.69969462295543,
+          "pitch": 26.25492810924463
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_3",
+      "title": "Pirs_Matroskin_3",
+      "image": "panoramas/0003.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_1",
+          "yaw": 179.76238620313885,
+          "pitch": -12.098104902584616
+        },
+        {
+          "target": "Pirs_Matroskin_2",
+          "yaw": -138.60439587780095,
+          "pitch": -26.103216453029425
+        },
+        {
+          "target": "Pirs_Matroskin_4",
+          "yaw": -144.95807881836203,
+          "pitch": 9.894141066946343
+        }
+      ]
+    },
+    {
+      "id": "Pirs_Matroskin_4",
+      "title": "Pirs_Matroskin_4",
+      "image": "panoramas/0004.png",
+      "hotspots": [
+        {
+          "target": "Pirs_Matroskin_1",
+          "yaw": 98.24856260526204,
+          "pitch": -30.85927951738321
+        },
+        {
+          "target": "Pirs_Matroskin_3",
+          "yaw": 45.51284251474389,
+          "pitch": -9.647871998602179
+        }
+      ]
+    }
+  ]
+}

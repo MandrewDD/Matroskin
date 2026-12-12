@@ -1,0 +1,252 @@
+"use strict";
+
+const panorama = document.getElementById("panorama");
+const title = document.getElementById("tour-title");
+const sceneTitle = document.getElementById("scene-title");
+const status = document.getElementById("status");
+const returnScene = document.getElementById("return-scene");
+const controls = document.getElementById("view-controls");
+const fullscreen = document.getElementById("fullscreen");
+const tourSurface = document.getElementById("tour");
+const destinations = document.getElementById("destinations");
+const destinationOptions = document.getElementById("destination-options");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function showStatus(message) {
+    status.textContent = message;
+    status.hidden = !message;
+}
+
+function requireTour(condition, message) {
+    if (!condition) {
+        throw new Error(message);
+    }
+}
+
+function mediaUrl(path, base) {
+    const invalidPath = "A panorama image path must point to a file inside the tour folder.";
+    requireTour(typeof path === "string" && path && !/^[\s/\\]|[:\\?#]/.test(path), invalidPath);
+    const url = new URL(path, base);
+    requireTour(url.origin === base.origin && url.pathname.startsWith(base.pathname), invalidPath);
+    return url.href;
+}
+
+function readScenes(tour, base) {
+    requireTour(
+        tour?.generator === "smart-tour" && tour.version === 1,
+        "This tour format is unsupported. Export the tour again from Smart Tour.",
+    );
+    requireTour(
+        typeof tour.title === "string" && Array.isArray(tour.scenes),
+        "The tour is incomplete. Export it again from Smart Tour.",
+    );
+    const scenes = new Map();
+    for (const scene of tour.scenes) {
+        requireTour(
+            typeof scene?.id === "string" && scene.id && !scenes.has(scene.id) &&
+                typeof scene.title === "string" && Array.isArray(scene.hotspots),
+            "The tour contains an invalid or duplicate scene. Export it again from Smart Tour.",
+        );
+        scenes.set(scene.id, { ...scene, image: mediaUrl(scene.image, base) });
+    }
+    requireTour(scenes.has(tour.start), "The starting scene is missing from this tour.");
+    for (const scene of scenes.values()) {
+        for (const hotspot of scene.hotspots) {
+            requireTour(
+                scenes.has(hotspot?.target) &&
+                    Number.isFinite(hotspot.yaw) && Number.isFinite(hotspot.pitch),
+                "The tour contains a hotspot with a missing scene or invalid angle.",
+            );
+        }
+    }
+    return scenes;
+}
+
+function groupHotspots(hotspots) {
+    const groups = new Map();
+    for (const { yaw, pitch, target } of hotspots) {
+        const pitchKey = Math.round(pitch * 1000);
+        const yawKey = ((Math.round(yaw * 1000) % 360000) + 360000) % 360000;
+        const key = `${pitchKey}:${Math.abs(pitchKey) === 90000 ? 0 : yawKey}`;
+        if (!groups.has(key)) {
+            groups.set(key, { yaw, pitch, targets: [] });
+        }
+        groups.get(key).targets.push(target);
+    }
+    return groups.values();
+}
+
+function createMarker(container, { name, label, count, open }) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tour-marker";
+    button.setAttribute("aria-label", label);
+
+    const symbol = document.createElement("span");
+    symbol.setAttribute("aria-hidden", "true");
+    if (count > 1) {
+        symbol.textContent = count;
+        button.setAttribute("aria-haspopup", "dialog");
+    } else {
+        symbol.className = "marker-arrow";
+    }
+
+    const tooltip = document.createElement("span");
+    tooltip.className = "marker-label";
+    tooltip.setAttribute("aria-hidden", "true");
+    tooltip.textContent = name;
+
+    button.append(symbol, tooltip);
+    button.addEventListener("click", open);
+    container.append(button);
+}
+
+function createViewer(tour, scenes) {
+    const options = Object.create(null);
+    let activeScene;
+    const openScene = (id) => {
+        panorama.focus({ preventScroll: true });
+        viewer.loadScene(id);
+    };
+    const chooseScene = (targets) => {
+        const buttons = targets.map((id) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.value = id;
+            button.textContent = scenes.get(id).title;
+            button.addEventListener("click", (event) => {
+                destinations.close();
+                openScene(event.currentTarget.value);
+            });
+            return button;
+        });
+        destinationOptions.replaceChildren(...buttons);
+        destinations.showModal();
+    };
+
+    for (const scene of scenes.values()) {
+        const hotSpots = [];
+        for (const { yaw, pitch, targets } of groupHotspots(scene.hotspots)) {
+            const count = targets.length;
+            const name = count === 1 ? scenes.get(targets[0]).title : `${count} destinations`;
+            hotSpots.push({
+                yaw,
+                pitch,
+                cssClass: "tour-hotspot",
+                createTooltipFunc: createMarker,
+                createTooltipArgs: {
+                    name,
+                    label: count === 1 ? `Go to ${name}` : `Choose from ${name}`,
+                    count,
+                    open: count === 1 ? () => openScene(targets[0]) : () => chooseScene(targets),
+                },
+            });
+        }
+        options[scene.id] = {
+            panorama: scene.image,
+            hotSpots,
+        };
+    }
+
+    const viewer = window.pannellum.viewer(panorama, {
+        default: {
+            firstScene: tour.start,
+            showControls: false,
+            ignoreGPanoXMP: true,
+            sceneFadeDuration: reducedMotion.matches ? 0 : 280,
+        },
+        escapeHTML: true,
+        strings: {
+            fileAccessError: "Could not load the panorama image. Check that the exported image is available.",
+        },
+        scenes: options,
+    });
+
+    viewer.on("scenechange", (id) => {
+        controls.hidden = true;
+        returnScene.hidden = true;
+        showStatus(`Loading ${scenes.get(id).title}…`);
+    });
+    viewer.on("load", () => {
+        activeScene = viewer.getScene();
+        sceneTitle.textContent = scenes.get(activeScene).title;
+        controls.hidden = false;
+        showStatus("");
+    });
+    viewer.on("error", (message) => {
+        controls.hidden = true;
+        returnScene.hidden = !activeScene || activeScene === viewer.getScene();
+        showStatus(message);
+    });
+    returnScene.addEventListener("click", () => openScene(activeScene));
+
+    const zoom = (step) => viewer.setHfov(viewer.getHfov() + step, reducedMotion.matches ? 0 : 160);
+    document.getElementById("zoom-in").addEventListener("click", () => zoom(-15));
+    document.getElementById("zoom-out").addEventListener("click", () => zoom(15));
+
+    if (document.fullscreenEnabled && tourSurface.requestFullscreen) {
+        fullscreen.hidden = false;
+        fullscreen.addEventListener("click", async () => {
+            try {
+                if (document.fullscreenElement === tourSurface) {
+                    await document.exitFullscreen();
+                } else {
+                    await tourSurface.requestFullscreen();
+                }
+            } catch (error) {
+                console.warn("Could not change fullscreen mode.", error);
+            }
+        });
+        document.addEventListener("fullscreenchange", () => {
+            const label = document.fullscreenElement === tourSurface ? "Exit fullscreen" : "Enter fullscreen";
+            fullscreen.setAttribute("aria-label", label);
+            fullscreen.title = label;
+            viewer.resize();
+        });
+    }
+
+    // Load after subscribing so every scene load uses the same status handlers.
+    viewer.loadScene(tour.start);
+}
+
+async function openTour() {
+    if (window.location.protocol === "file:") {
+        showStatus("Open this tour through an HTTP web server. Serve this folder and open its index.html in your browser.");
+        return;
+    }
+    if (!window.pannellum) {
+        showStatus("The panorama viewer failed to load. Check that all exported files are available.");
+        return;
+    }
+
+    const base = new URL(".", window.location.href);
+    let tour;
+    try {
+        const response = await fetch(new URL("tour.json", base));
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        tour = await response.json();
+    } catch (error) {
+        console.warn("Could not read the tour definition.", error);
+        showStatus("Could not read tour.json. Check that the exported file is available and valid.");
+        return;
+    }
+
+    let scenes;
+    try {
+        scenes = readScenes(tour, base);
+    } catch (error) {
+        showStatus(error.message);
+        return;
+    }
+
+    title.textContent = tour.title;
+    document.title = tour.title;
+    createViewer(tour, scenes);
+}
+
+openTour().catch((error) => {
+    console.error("Could not open the tour.", error);
+    showStatus("Could not open the tour. Reload the page to try again.");
+});
