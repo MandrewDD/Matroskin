@@ -81,7 +81,7 @@ body {
     pointer-events: none;
 }
 
-.scene-heading, .status-panel, #view-controls {
+.scene-heading, .lower-left, #view-controls {
     position: absolute;
     z-index: 3;
 }
@@ -111,10 +111,13 @@ body {
     display: none;
 }
 
-.status-panel {
+.lower-left {
     left: var(--left);
     bottom: var(--bottom);
+    display: grid;
+    justify-items: start;
     max-width: min(27rem, calc(100% - var(--left) - var(--right)));
+    pointer-events: none;
 }
 
 .status-panel > * {
@@ -132,6 +135,84 @@ body {
 
 #return-scene {
     margin-top: .5rem;
+    pointer-events: auto;
+}
+
+#map-controls {
+    display: grid;
+    justify-items: end;
+}
+
+#toggle-map {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    font-weight: 600;
+    text-shadow: var(--text-shadow);
+    pointer-events: auto;
+}
+
+#toggle-map[aria-expanded="true"]::before {
+    content: "";
+    width: .44rem;
+    height: .44rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-.1rem) rotate(45deg);
+    filter: drop-shadow(0 1px 2px #0009);
+}
+
+#toggle-map:hover {
+    opacity: .75;
+}
+
+#tour-map {
+    position: relative;
+    pointer-events: auto;
+}
+
+#map-image {
+    display: block;
+    max-width: min(22rem, 38vw);
+    max-height: min(15rem, 36vh);
+}
+
+#map-points {
+    position: absolute;
+    inset: 0;
+}
+
+.map-point {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    transform: translate(-50%, -50%);
+}
+
+.map-point::before {
+    content: "";
+    box-sizing: border-box;
+    width: .625rem;
+    height: .625rem;
+    border: 1px solid #444;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.map-point[aria-current="location"]::before {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px #444;
+}
+
+.map-point:hover::before,
+.map-point:focus-visible::before,
+.map-point[data-highlighted]::before {
+    border-color: #fff;
+    background: #222;
 }
 
 #view-controls {

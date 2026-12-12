@@ -8,6 +8,11 @@ const returnScene = document.getElementById("return-scene");
 const controls = document.getElementById("view-controls");
 const fullscreen = document.getElementById("fullscreen");
 const tourSurface = document.getElementById("tour");
+const mapControls = document.getElementById("map-controls");
+const mapPanel = document.getElementById("tour-map");
+const mapImage = document.getElementById("map-image");
+const mapPoints = document.getElementById("map-points");
+const toggleMap = document.getElementById("toggle-map");
 const destinations = document.getElementById("destinations");
 const destinationOptions = document.getElementById("destination-options");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,7 +29,7 @@ function requireTour(condition, message) {
 }
 
 function mediaUrl(path, base) {
-    const invalidPath = "A panorama image path must point to a file inside the tour folder.";
+    const invalidPath = "An image path must point to a file inside the tour folder.";
     requireTour(typeof path === "string" && path && !/^[\s/\\]|[:\\?#]/.test(path), invalidPath);
     const url = new URL(path, base);
     requireTour(url.origin === base.origin && url.pathname.startsWith(base.pathname), invalidPath);
@@ -62,6 +67,78 @@ function readScenes(tour, base) {
     return scenes;
 }
 
+function createMap(data, base, scenes, openScene, chooseScene) {
+    const points = new Map();
+    if (!Array.isArray(data?.points)) {
+        return points;
+    }
+
+    let url;
+    try {
+        url = mediaUrl(data.image, base);
+    } catch {
+        return points;
+    }
+
+    const positions = new Map();
+    const seen = new Set();
+    for (const point of data.points) {
+        const scene = scenes.get(point?.id);
+        if (!scene || seen.has(scene.id) ||
+            !Number.isFinite(point.x) || point.x < 0 || point.x > 1 ||
+            !Number.isFinite(point.y) || point.y < 0 || point.y > 1) {
+            continue;
+        }
+
+        seen.add(scene.id);
+        const key = `${Math.round(point.x * 10000)}:${Math.round(point.y * 10000)}`;
+        if (!positions.has(key)) {
+            positions.set(key, { x: point.x, y: point.y, targets: [] });
+        }
+        positions.get(key).targets.push(scene.id);
+    }
+
+    for (const { x, y, targets } of positions.values()) {
+        const [id] = targets;
+        const count = targets.length;
+        const name = count === 1 ? scenes.get(id).title : `${count} destinations`;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "map-point";
+        button.title = name;
+        button.style.left = `${x * 100}%`;
+        button.style.top = `${y * 100}%`;
+        if (count === 1) {
+            button.dataset.sceneId = id;
+            button.setAttribute("aria-label", `Open ${name}`);
+            button.addEventListener("click", () => openScene(id));
+        } else {
+            button.setAttribute("aria-label", `Choose from ${name}`);
+            button.setAttribute("aria-haspopup", "dialog");
+            button.addEventListener("click", () => chooseScene(targets));
+        }
+        for (const target of targets) {
+            points.set(target, button);
+        }
+        mapPoints.append(button);
+    }
+
+    toggleMap.addEventListener("click", () => {
+        const showMap = mapPanel.hidden;
+        const label = showMap ? "Hide map" : "Show map";
+        mapPanel.hidden = !showMap;
+        toggleMap.textContent = showMap ? "" : "M";
+        toggleMap.setAttribute("aria-expanded", String(showMap));
+        toggleMap.setAttribute("aria-label", label);
+        toggleMap.title = label;
+    });
+    mapImage.addEventListener("load", () => {
+        mapControls.hidden = false;
+    });
+    mapImage.src = url;
+    return points;
+}
+
 function groupHotspots(hotspots) {
     const groups = new Map();
     for (const { yaw, pitch, target } of hotspots) {
@@ -76,7 +153,7 @@ function groupHotspots(hotspots) {
     return groups.values();
 }
 
-function createMarker(container, { name, label, count, open }) {
+function createMarker(container, { name, label, count, open, highlight }) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tour-marker";
@@ -93,13 +170,39 @@ function createMarker(container, { name, label, count, open }) {
 
     button.append(tooltip);
     button.addEventListener("click", open);
+    if (highlight) {
+        let hovered = false;
+        let focused = false;
+        const update = () => highlight(button, hovered || focused);
+        button.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "touch") {
+                hovered = true;
+                update();
+            }
+        });
+        button.addEventListener("pointerleave", () => {
+            hovered = false;
+            update();
+        });
+        button.addEventListener("focus", () => {
+            focused = button.matches(":focus-visible");
+            update();
+        });
+        button.addEventListener("blur", () => {
+            focused = false;
+            update();
+        });
+    }
     container.append(button);
 }
 
-function createViewer(tour, scenes) {
+function createViewer(tour, scenes, base) {
     const options = Object.create(null);
     let activeScene;
     const openScene = (id) => {
+        if (id === activeScene && viewer.isLoaded()) {
+            return;
+        }
         panorama.focus({ preventScroll: true });
         viewer.loadScene(id);
     };
@@ -118,6 +221,14 @@ function createViewer(tour, scenes) {
         destinationOptions.replaceChildren(...buttons);
         destinations.showModal();
     };
+    const points = createMap(tour.map, base, scenes, openScene, chooseScene);
+    const highlights = new Map();
+    const syncHighlights = () => {
+        const highlightedPoints = new Set([...highlights.values()].flat().map((id) => points.get(id)));
+        for (const point of points.values()) {
+            point.toggleAttribute("data-highlighted", highlightedPoints.has(point));
+        }
+    };
 
     for (const scene of scenes.values()) {
         const hotSpots = [];
@@ -134,6 +245,14 @@ function createViewer(tour, scenes) {
                     label: count === 1 ? `Go to ${name}` : `Choose from ${name}`,
                     count,
                     open: count === 1 ? () => openScene(targets[0]) : () => chooseScene(targets),
+                    highlight: points.size ? (button, active) => {
+                        if (active) {
+                            highlights.set(button, targets);
+                        } else {
+                            highlights.delete(button);
+                        }
+                        syncHighlights();
+                    } : null,
                 },
             });
         }
@@ -158,12 +277,16 @@ function createViewer(tour, scenes) {
     });
 
     viewer.on("scenechange", (id) => {
+        highlights.clear();
+        syncHighlights();
         controls.hidden = true;
         returnScene.hidden = true;
         showStatus(`Loading ${scenes.get(id).title}…`);
     });
     viewer.on("load", () => {
+        points.get(activeScene)?.removeAttribute("aria-current");
         activeScene = viewer.getScene();
+        points.get(activeScene)?.setAttribute("aria-current", "location");
         sceneTitle.textContent = scenes.get(activeScene).title;
         controls.hidden = false;
         showStatus("");
@@ -238,7 +361,7 @@ async function openTour() {
 
     title.textContent = tour.title;
     document.title = tour.title;
-    createViewer(tour, scenes);
+    createViewer(tour, scenes, base);
 }
 
 openTour().catch((error) => {

@@ -18,10 +18,20 @@
             <h1 id="tour-title">Smart Tour</h1>
             <p id="scene-title" aria-live="polite"></p>
         </header>
-        <div class="status-panel">
-            <p id="status" role="status">Loading tour…</p>
-            <button type="button" id="return-scene" hidden>Return to previous scene</button>
-            <noscript><p>Enable JavaScript to view this tour.</p></noscript>
+        <div class="lower-left">
+            <div class="status-panel">
+                <p id="status" role="status">Loading tour…</p>
+                <button type="button" id="return-scene" hidden>Return to previous scene</button>
+                <noscript><p>Enable JavaScript to view this tour.</p></noscript>
+            </div>
+            <div id="map-controls" hidden>
+                <button type="button" id="toggle-map" aria-controls="tour-map" aria-expanded="true"
+                    aria-label="Hide map" title="Hide map"></button>
+                <div id="tour-map" role="group" aria-label="Tour map">
+                    <img id="map-image" alt="">
+                    <div id="map-points"></div>
+                </div>
+            </div>
         </div>
         <div id="view-controls" aria-label="Panorama controls" role="group" hidden>
             <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
