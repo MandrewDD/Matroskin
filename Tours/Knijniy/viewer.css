@@ -35,6 +35,10 @@ body {
     background: #171717;
 }
 
+#tour:has(#gyro:not([hidden])) {
+    --view-controls-width: calc(4 * var(--view-control-size) + 3 * var(--view-control-gap));
+}
+
 #panorama,
 .pnlm-render-container,
 .pnlm-ui,
@@ -90,7 +94,7 @@ body {
     pointer-events: none;
 }
 
-.scene-heading, .lower-left, #view-controls {
+.scene-heading, .lower-left, #view-controls, #quality-status {
     position: absolute;
     z-index: 3;
 }
@@ -128,6 +132,41 @@ body {
 
 #scene-title:empty {
     display: none;
+}
+
+#tour:has(#quality-status:not([hidden])) .scene-heading {
+    max-width: min(28rem, calc(100% - var(--left) - var(--right) - 10rem));
+}
+
+#quality-status {
+    top: var(--top);
+    right: var(--right);
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    font-size: .82rem;
+    text-shadow: var(--text-shadow);
+    pointer-events: none;
+}
+
+.quality-spinner {
+    box-sizing: border-box;
+    width: .9rem;
+    height: .9rem;
+    border: 2px solid rgb(255 255 255 / 28%);
+    border-right-color: currentColor;
+    border-radius: 50%;
+    filter: drop-shadow(0 1px 2px #0009);
+    animation: quality-spin 1.15s ease-in-out infinite;
+}
+
+@keyframes quality-spin {
+    to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .quality-spinner { animation: none; }
 }
 
 .lower-left {
@@ -304,6 +343,11 @@ button {
 
 #view-controls button:hover {
     opacity: .75;
+}
+
+#gyro[aria-pressed="true"] {
+    background: #581c87cc;
+    border-radius: .4rem;
 }
 
 #return-scene:hover {
