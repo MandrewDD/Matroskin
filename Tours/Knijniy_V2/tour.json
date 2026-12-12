@@ -1,0 +1,152 @@
+{
+  "generator": "smart-tour",
+  "version": 1,
+  "title": "Knijniy_V2",
+  "start": "Knijniy_1",
+  "scenes": [
+    {
+      "id": "Knijniy_1",
+      "title": "Knijniy_1",
+      "image": "panoramas/0001.png",
+      "hotspots": [
+        {
+          "target": "Knijniy_2",
+          "yaw": 21.800357455792152,
+          "pitch": 64.00850866394211,
+          "distance": 3.9164758730471143
+        }
+      ],
+      "preview": "previews/0001.jpg"
+    },
+    {
+      "id": "Knijniy_2",
+      "title": "Knijniy_2",
+      "image": "panoramas/0002.png",
+      "hotspots": [
+        {
+          "target": "Knijniy_1",
+          "yaw": -158.19964254420785,
+          "pitch": -64.00850866394211,
+          "distance": 3.9164758730471143
+        },
+        {
+          "target": "Knijniy_3",
+          "yaw": -90.50329580247595,
+          "pitch": -0.5200092750978362,
+          "distance": 10.848659789199246
+        },
+        {
+          "target": "Knijniy_4",
+          "yaw": 93.32093055694999,
+          "pitch": 0.4050546703784188,
+          "distance": 8.452578270930843
+        },
+        {
+          "target": "Knijniy_5",
+          "yaw": 21.979203336649853,
+          "pitch": -1.6979311950617206,
+          "distance": 8.106059698140948
+        },
+        {
+          "target": "Knijniy_6",
+          "yaw": -32.38199285312287,
+          "pitch": -0.6246433132980724,
+          "distance": 7.586912839687866
+        }
+      ],
+      "preview": "previews/0002.jpg"
+    },
+    {
+      "id": "Knijniy_3",
+      "title": "Knijniy_3",
+      "image": "panoramas/0003.png",
+      "hotspots": [
+        {
+          "target": "Knijniy_2",
+          "yaw": -90.5033144788206,
+          "pitch": 0.520009273608899,
+          "distance": 10.848659789199246
+        }
+      ],
+      "preview": "previews/0003.jpg"
+    },
+    {
+      "id": "Knijniy_4",
+      "title": "Knijniy_4",
+      "image": "panoramas/0004.png",
+      "hotspots": [
+        {
+          "target": "Knijniy_2",
+          "yaw": -86.67907967138346,
+          "pitch": -0.4050547279336339,
+          "distance": 8.452578270930843
+        }
+      ],
+      "preview": "previews/0004.jpg"
+    },
+    {
+      "id": "Knijniy_5",
+      "title": "Knijniy_5",
+      "image": "panoramas/0005.png",
+      "hotspots": [
+        {
+          "target": "Knijniy_2",
+          "yaw": -158.02080555735859,
+          "pitch": 1.697931829859596,
+          "distance": 8.106059698140948
+        }
+      ],
+      "preview": "previews/0005.jpg"
+    },
+    {
+      "id": "Knijniy_6",
+      "title": "Knijniy_6",
+      "image": "panoramas/0006.png",
+      "hotspots": [
+        {
+          "target": "Knijniy_2",
+          "yaw": 147.61799012275054,
+          "pitch": 0.6246429543606634,
+          "distance": 7.586912839687866
+        }
+      ],
+      "preview": "previews/0006.jpg"
+    }
+  ],
+  "catalog": "../../index.html",
+  "map": {
+    "image": "map.png",
+    "points": [
+      {
+        "id": "Knijniy_1",
+        "x": 0.48555153608322144,
+        "y": 0.7311641871929169
+      },
+      {
+        "id": "Knijniy_2",
+        "x": 0.5043540811166167,
+        "y": 0.637146458029747
+      },
+      {
+        "id": "Knijniy_3",
+        "x": 0.18435999751091003,
+        "y": 0.6427683681249619
+      },
+      {
+        "id": "Knijniy_4",
+        "x": 0.7532678246498108,
+        "y": 0.6660334765911102
+      },
+      {
+        "id": "Knijniy_5",
+        "x": 0.5938090831041336,
+        "y": 0.19386553764343262
+      },
+      {
+        "id": "Knijniy_6",
+        "x": 0.38450103998184204,
+        "y": 0.2591676265001297
+      }
+    ]
+  }
+}
