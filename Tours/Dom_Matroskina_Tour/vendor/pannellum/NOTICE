@@ -1,0 +1,9 @@
+Pannellum 2.5.7
+https://github.com/mpetroff/pannellum/tree/a5e2f25d960270b6cdd6136d2c18c21f745bba0e
+
+libpannellum.js and pannellum.js are unmodified files from src/js.
+COPYING is the upstream MIT license.
+
+pannellum.js attributes code in its unescape function to Marked 0.7.0.
+LICENSE-marked.md includes that version's MIT license.
+https://github.com/markedjs/marked/tree/v0.7.0

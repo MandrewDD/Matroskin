@@ -1,0 +1,602 @@
+{
+  "generator": "smart-tour",
+  "version": 1,
+  "title": "Dom_Matroskina_Tour",
+  "start": "Dom_Matroskina_Tour_1",
+  "scenes": [
+    {
+      "id": "Dom_Matroskina_Tour_1",
+      "title": "Dom_Matroskina_Tour_1",
+      "image": "panoramas/0001.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": 151.04065720805136,
+          "pitch": -0.12729090396389256,
+          "distance": 13.702945854129656
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 63.56448471497812,
+          "pitch": 8.311744321700333,
+          "distance": 35.19697001594346
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": 178.34615334271498,
+          "pitch": 0.0005464150737047774,
+          "distance": 129.84949796179632
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": -179.93785225266407,
+          "pitch": 0.25479075960665976,
+          "distance": 170.8063880202564
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": -173.77027596415098,
+          "pitch": 0.5043219807747503,
+          "distance": 209.97664999006426
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -163.6513063079259,
+          "pitch": 10.098854481028356,
+          "distance": 102.17180017846893
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -132.10312432452523,
+          "pitch": 31.753572914501802,
+          "distance": 19.67146272962058
+        },
+        {
+          "target": "Dom_Matroskina_Tour_11",
+          "yaw": 43.591711673456665,
+          "pitch": 0.0,
+          "distance": 11.004287231046765
+        }
+      ],
+      "preview": "previews/0001.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_2",
+      "title": "Dom_Matroskina_Tour_2",
+      "image": "panoramas/0002.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": -28.95934279194865,
+          "pitch": 0.12729090396389256,
+          "distance": 13.702945854129656
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": 43.96158039919198,
+          "pitch": 0.0,
+          "distance": 16.42185595190975
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 41.762971806677506,
+          "pitch": 7.905643927041937,
+          "distance": 37.21393844289748
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": -178.59606757987947,
+          "pitch": 0.015402074055652719,
+          "distance": 117.84124746811894
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": -177.54103169121896,
+          "pitch": 0.28474319703515427,
+          "distance": 158.96337994525956
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": -171.49524286994375,
+          "pitch": 0.541081900615117,
+          "distance": 198.9354092418885
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -157.53794779442418,
+          "pitch": 11.099941584950207,
+          "distance": 93.21561646829598
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -87.67088896550459,
+          "pitch": 28.577981100092714,
+          "distance": 21.705422946453353
+        }
+      ],
+      "preview": "previews/0002.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_3",
+      "title": "Dom_Matroskina_Tour_3",
+      "image": "panoramas/0003.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": -136.03841960080803,
+          "pitch": 0.0,
+          "distance": 16.42185595190975
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 39.998460852911656,
+          "pitch": 14.045298541621506,
+          "distance": 21.09071366673997
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": -173.71049347739608,
+          "pitch": 0.013918216491799926,
+          "distance": 130.41134630004106
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": -173.90529840405324,
+          "pitch": 0.2637640304561603,
+          "distance": 171.60736082194532
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": -168.92607512765667,
+          "pitch": 0.5064803663272579,
+          "distance": 212.52492182671517
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -154.31109203260866,
+          "pitch": 9.52793545632858,
+          "distance": 108.41617239493183
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -109.94161313177017,
+          "pitch": 17.775339392240905,
+          "distance": 34.01040972504635
+        },
+        {
+          "target": "Dom_Matroskina_Tour_11",
+          "yaw": -52.07794219887396,
+          "pitch": 0.13171004466772893,
+          "distance": 13.243194984387523
+        }
+      ],
+      "preview": "previews/0003.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_4",
+      "title": "Dom_Matroskina_Tour_4",
+      "image": "panoramas/0004.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": 10.914704547057656,
+          "pitch": -8.311753486483106,
+          "distance": 35.19697001594346
+        },
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": -10.886814904909974,
+          "pitch": -7.905627666290212,
+          "distance": 37.21393844289748
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": -12.651326105378,
+          "pitch": -14.045279065452231,
+          "distance": 21.09071366673997
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": -41.95615966835258,
+          "pitch": -1.970213219373528,
+          "distance": 147.95560050309047
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": -43.091942777046825,
+          "pitch": -1.312388788437874,
+          "distance": 188.9815922759727
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": -39.11676000110565,
+          "pitch": -0.8047645666217194,
+          "distance": 230.65969685220938
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -24.67606629657639,
+          "pitch": 5.774476038525536,
+          "distance": 127.49376271268979
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": 5.846409716116336,
+          "pitch": 5.878209186538004,
+          "distance": 51.403004923607256
+        },
+        {
+          "target": "Dom_Matroskina_Tour_11",
+          "yaw": 19.64229107356886,
+          "pitch": -11.607005232118391,
+          "distance": 25.288801916062642
+        }
+      ],
+      "preview": "previews/0004.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_5",
+      "title": "Dom_Matroskina_Tour_5",
+      "image": "panoramas/0005.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": -3.1535428330630673,
+          "pitch": -0.0005444075037713485,
+          "distance": 129.84949796179632
+        },
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": -0.09576354216911208,
+          "pitch": -0.0154042928698996,
+          "distance": 117.84124746811894
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": 4.7898107866585695,
+          "pitch": -0.013922174194106761,
+          "distance": 130.41134630004106
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 9.193925936770693,
+          "pitch": 1.970237012425589,
+          "distance": 147.95560050309047
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": -176.02166919771,
+          "pitch": 1.0545342716268677,
+          "distance": 41.2043098695964
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": -162.92030952139856,
+          "pitch": 1.2706112300253185,
+          "distance": 83.29360663549863
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -45.43675640824722,
+          "pitch": 21.19118819218566,
+          "distance": 49.558140989941364
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -9.259145130729882,
+          "pitch": 4.943418140569187,
+          "distance": 120.12311808911174
+        }
+      ],
+      "preview": "previews/0005.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_7",
+      "title": "Dom_Matroskina_Tour_7",
+      "image": "panoramas/0006.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": -1.4375484405115597,
+          "pitch": -0.25478687591554544,
+          "distance": 170.8063880202564
+        },
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": 0.9592716508578453,
+          "pitch": -0.28474500712737466,
+          "distance": 158.96337994525956
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": 4.595005103041802,
+          "pitch": -0.2637677720197607,
+          "distance": 171.60736082194532
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 8.058141127685742,
+          "pitch": 1.3124135738162286,
+          "distance": 188.9815922759727
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": 3.978330802290012,
+          "pitch": -1.0545342716268677,
+          "distance": 41.2043098695964
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": -150.7083548264727,
+          "pitch": 1.4126318440952725,
+          "distance": 44.160529793834385
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -22.23983931079584,
+          "pitch": 12.187981775151236,
+          "distance": 81.2619642633471
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -5.880208911737836,
+          "pitch": 3.4298805829078898,
+          "distance": 160.34445249157895
+        }
+      ],
+      "preview": "previews/0006.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_8",
+      "title": "Dom_Matroskina_Tour_8",
+      "image": "panoramas/0007.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": 4.730027855037434,
+          "pitch": -0.5043301854423181,
+          "distance": 209.97664999006426
+        },
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": 7.005060284000968,
+          "pitch": -0.541090698191946,
+          "distance": 198.9354092418885
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": 9.574228554565792,
+          "pitch": -0.5064940119110289,
+          "distance": 212.52492182671517
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 12.033318125366955,
+          "pitch": 0.8047830271850133,
+          "distance": 230.65969685220938
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": 17.079690478601457,
+          "pitch": -1.2706112300253185,
+          "distance": 83.29360663549863
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": 29.291645173527304,
+          "pitch": -1.4126318440952725,
+          "distance": 44.160529793834385
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": -4.3207664647565265,
+          "pitch": 8.139260940797355,
+          "distance": 113.48626198158999
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": 1.5069785293174696,
+          "pitch": 2.4620391409243076,
+          "distance": 197.96869650872404
+        }
+      ],
+      "preview": "previews/0007.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_9",
+      "title": "Dom_Matroskina_Tour_9",
+      "image": "panoramas/0008.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": -58.02739616060715,
+          "pitch": -10.098784943045835,
+          "distance": 102.17180017846893
+        },
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": -51.914040259588624,
+          "pitch": -11.09988040168021,
+          "distance": 93.21561646829598
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": -48.68718578675802,
+          "pitch": -9.527875041103988,
+          "distance": 108.41617239493183
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": -46.40238353126264,
+          "pitch": -5.7743899549114674,
+          "distance": 127.49376271268979
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": 61.68681298151601,
+          "pitch": -21.191201369370148,
+          "distance": 49.558140989941364
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": 84.8837530438852,
+          "pitch": -12.188032483892204,
+          "distance": 81.2619642633471
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": 102.80283871090974,
+          "pitch": -8.139331632099942,
+          "distance": 113.48626198158999
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -63.81579288894469,
+          "pitch": -4.9810050316707555,
+          "distance": 87.105461458298
+        }
+      ],
+      "preview": "previews/0008.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_10",
+      "title": "Dom_Matroskina_Tour_10",
+      "image": "panoramas/0009.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": -26.47925046024064,
+          "pitch": -31.753541197685013,
+          "distance": 19.67146272962058
+        },
+        {
+          "target": "Dom_Matroskina_Tour_2",
+          "yaw": 17.952986174369986,
+          "pitch": -28.578004197124656,
+          "distance": 21.705422946453353
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": -4.317720919077826,
+          "pitch": -17.77533419747733,
+          "distance": 34.01040972504635
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": -15.87991243921817,
+          "pitch": -5.878186847673084,
+          "distance": 51.403004923607256
+        },
+        {
+          "target": "Dom_Matroskina_Tour_5",
+          "yaw": 97.86446049330704,
+          "pitch": -4.943482247718061,
+          "distance": 120.12311808911174
+        },
+        {
+          "target": "Dom_Matroskina_Tour_7",
+          "yaw": 101.24340086607438,
+          "pitch": -3.429946698845209,
+          "distance": 160.34445249157895
+        },
+        {
+          "target": "Dom_Matroskina_Tour_8",
+          "yaw": 108.63058954599813,
+          "pitch": -2.46211534732613,
+          "distance": 197.96869650872404
+        },
+        {
+          "target": "Dom_Matroskina_Tour_9",
+          "yaw": 116.18420711105531,
+          "pitch": 4.9810050316707555,
+          "distance": 87.105461458298
+        },
+        {
+          "target": "Dom_Matroskina_Tour_11",
+          "yaw": -28.187397926177386,
+          "pitch": -20.48387663077893,
+          "distance": 29.583104894767956
+        }
+      ],
+      "preview": "previews/0009.jpg"
+    },
+    {
+      "id": "Dom_Matroskina_Tour_11",
+      "title": "Dom_Matroskina_Tour_11",
+      "image": "panoramas/0010.png",
+      "hotspots": [
+        {
+          "target": "Dom_Matroskina_Tour_1",
+          "yaw": -136.40828832654333,
+          "pitch": 0.0,
+          "distance": 11.004287231046765
+        },
+        {
+          "target": "Dom_Matroskina_Tour_3",
+          "yaw": 127.92205780112604,
+          "pitch": -0.13171004466772893,
+          "distance": 13.243194984387523
+        },
+        {
+          "target": "Dom_Matroskina_Tour_4",
+          "yaw": 72.29208022360523,
+          "pitch": 11.606983647037822,
+          "distance": 25.288801916062642
+        },
+        {
+          "target": "Dom_Matroskina_Tour_10",
+          "yaw": -133.81128711984732,
+          "pitch": 20.48391445971225,
+          "distance": 29.583104894767956
+        }
+      ],
+      "preview": "previews/0010.jpg"
+    }
+  ],
+  "catalog": "../../index.html",
+  "map": {
+    "image": "map.png",
+    "points": [
+      {
+        "id": "Dom_Matroskina_Tour_1",
+        "x": 0.9348985552787781,
+        "y": 0.4374655559659004
+      },
+      {
+        "id": "Dom_Matroskina_Tour_2",
+        "x": 0.8820112943649292,
+        "y": 0.49599926825612783
+      },
+      {
+        "id": "Dom_Matroskina_Tour_3",
+        "x": 0.9341530799865723,
+        "y": 0.5965696573257446
+      },
+      {
+        "id": "Dom_Matroskina_Tour_5",
+        "x": 0.3623560070991516,
+        "y": 0.4705276470631361
+      },
+      {
+        "id": "Dom_Matroskina_Tour_7",
+        "x": 0.18145981431007385,
+        "y": 0.4358310028910637
+      },
+      {
+        "id": "Dom_Matroskina_Tour_8",
+        "x": 0.014172613620758057,
+        "y": 0.23645314574241638
+      },
+      {
+        "id": "Dom_Matroskina_Tour_10",
+        "x": 0.885428249835968,
+        "y": 0.327977791428566
+      },
+      {
+        "id": "Dom_Matroskina_Tour_11",
+        "x": 0.9700555801391602,
+        "y": 0.5044052791781723
+      }
+    ]
+  }
+}

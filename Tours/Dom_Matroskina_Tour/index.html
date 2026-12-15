@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; base-uri 'none'">
+    <title>Smart Tour</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="viewer.css">
+    <script defer src="vendor/pannellum/libpannellum.js"></script>
+    <script defer src="vendor/pannellum/pannellum.js"></script>
+    <script defer src="viewer.js"></script>
+</head>
+<body>
+    <main id="tour">
+        <div id="panorama" role="region" aria-label="Interactive panorama"></div>
+        <header class="scene-heading">
+            <h1 id="tour-title"><a id="catalog-link">Smart Tour</a></h1>
+            <p id="scene-title" aria-live="polite"></p>
+        </header>
+        <p id="quality-status" role="status" hidden>
+            <span class="quality-spinner" aria-hidden="true"></span>
+            Improving quality…
+        </p>
+        <div class="lower-left">
+            <div class="status-panel">
+                <p id="status" role="status">Loading tour…</p>
+                <button type="button" id="return-scene" hidden>Return to previous scene</button>
+                <noscript><p>Enable JavaScript to view this tour.</p></noscript>
+            </div>
+            <div id="map-controls" hidden>
+                <button type="button" id="toggle-map" aria-controls="tour-map" aria-expanded="true"
+                    aria-label="Hide map" title="Hide map"></button>
+                <div id="tour-map" role="group" aria-label="Tour map">
+                    <img id="map-image" alt="">
+                    <div id="map-points"></div>
+                </div>
+            </div>
+        </div>
+        <div id="view-controls" aria-label="Panorama controls" role="group" hidden>
+            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
+            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+                <span class="fullscreen-icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="gyro" aria-label="Gyroscope" title="Gyroscope" aria-pressed="false" hidden>G</button>
+        </div>
+        <dialog id="destinations" aria-labelledby="destinations-title">
+            <h2 id="destinations-title">Choose a destination</h2>
+            <div id="destination-options"></div>
+            <form method="dialog">
+                <button type="submit">Cancel</button>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>
