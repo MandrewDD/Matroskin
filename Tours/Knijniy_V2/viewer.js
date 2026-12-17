@@ -274,6 +274,10 @@ async function enableProjectFiles(tour, viewer) {
     const button = document.getElementById("project-files-button");
     const dialog = document.getElementById("project-dialog");
     const fallback = dialog.querySelector("form");
+    dialog.addEventListener("click", event => {
+        // The iframe fills the dialog. Only its backdrop targets the dialog itself.
+        if (event.target === dialog) dialog.close();
+    });
     button.hidden = false;
     button.addEventListener("click", () => {
         viewer.stopMovement();

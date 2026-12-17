@@ -99,7 +99,7 @@ h1, #filename { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.25; font-wei
 .current, .current .suffix { font-weight: 650; color: #fff; }
 .empty { font-size: .92rem; color: var(--secondary); }
 #tree footer { margin-top: auto; font-size: .87rem; color: var(--secondary); }
-#view { isolation: isolate; overflow: hidden; }
+#view { isolation: isolate; overflow: hidden; background: #161616; }
 #canvasArea { overflow: hidden; }
 #content { display: grid; grid-template: 100% / 100%; place-items: center; touch-action: none; user-select: none; }
 #content > img, #content > canvas, model-viewer {
@@ -160,14 +160,15 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
     font-size: .88rem;
 }
 
-:root.overlay { background: transparent; }
-.overlay #tree { text-shadow: var(--text-shadow); }
+:root.overlay { background: #202020; }
 .overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
-    inset: calc(var(--top) + 3.7rem) calc(var(--right) + 1.4vw) calc(var(--bottom) + 3.7rem) 1rem;
+    inset: calc(var(--top) + 3rem) var(--right) calc(var(--bottom) + 3rem) var(--left);
+}
+.overlay #panel:not(.focus) #view[data-kind=model] #canvasArea {
+    inset: 2rem 0;
 }
 .overlay #close { display: flex; margin-left: .75rem; }
 .overlay .row:not(.current), .overlay .file:not(.current) .suffix { color: #ddd; }
-.overlay:has([data-kind=table]) { background: #0006; }
 
 @media (hover: hover) {
     .row:hover, .row:hover .suffix, #project button:hover, #tree footer button:hover { color: white; }

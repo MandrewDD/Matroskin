@@ -148,5 +148,13 @@
         "y": 0.2591676265001297
       }
     ]
-  }
+  },
+  "projectFiles": [
+    "PDF.pdf",
+    "V2_F1.png",
+    "V2_F2.png",
+    "V2_S1.png",
+    "dom_ext.dxf",
+    "Модели/Knijni_Magazin2V1.glb"
+  ]
 }

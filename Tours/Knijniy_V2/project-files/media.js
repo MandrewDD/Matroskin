@@ -45,16 +45,198 @@ function requireWebGL() {
     checkedWebGL = true;
 }
 
+// Reconstruct view-space points from the same depth buffer as the visible GLB.
+// A world-space radius relative to the model keeps creases stable during zoom.
+const occlusionShader = `
+    varying vec2 coord;
+    uniform sampler2D image;
+    uniform sampler2D depthMap;
+    uniform mat4 inverseProjection;
+    uniform float radius;
+    uniform float strength;
+
+    vec3 positionAt(vec2 uv) {
+        float depth = texture2D(depthMap, uv).x;
+        vec4 p = inverseProjection * vec4(uv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+        return p.xyz / p.w;
+    }
+
+    // Prefer the neighbour on the same surface at silhouettes.
+    vec3 tangentAt(vec3 p, vec2 offset) {
+        vec3 a = positionAt(coord + offset) - p;
+        vec3 b = p - positionAt(coord - offset);
+        return abs(a.z) < abs(b.z) ? a : b;
+    }
+
+    float ambientOcclusion() {
+        vec3 p = positionAt(coord);
+        vec2 pixel = 1.0 / vec2(textureSize(depthMap, 0));
+        vec3 normal = cross(tangentAt(p, vec2(pixel.x, 0.0)), tangentAt(p, vec2(0.0, pixel.y)));
+        float normalLength = length(normal);
+        if (normalLength == 0.0) return 0.0;
+        normal /= normalLength;
+        vec2 projection = vec2(inverseProjection[0][0], inverseProjection[1][1]);
+        vec2 reach = min(vec2(0.25), radius / (-2.0 * p.z * projection));
+        float sum = 0.0;
+        vec2 dir = vec2(1.0, 0.0);
+        // Golden-angle spiral, with more samples near the centre.
+        const int steps = 20;
+        for (int i = 0; i < steps; i++) {
+            vec2 uv = coord + dir * reach * ((float(i) + 0.5) / float(steps));
+            dir = mat2(-0.73737, 0.67549, -0.67549, -0.73737) * dir;
+            if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) continue;
+            vec3 delta = positionAt(uv) - p;
+            float distanceToPoint = max(length(delta), radius * 0.001);
+            float facing = max(0.0, dot(normal, delta) / distanceToPoint - 0.08);
+            sum += facing * (1.0 - smoothstep(0.18 * radius, radius, distanceToPoint));
+        }
+        return min(0.62, strength * sum / float(steps));
+    }
+
+    void main() {
+        gl_FragColor = texture2D(image, coord);
+        if (gl_FragColor.a > 0.99 && texture2D(depthMap, coord).x < 1.0) {
+            gl_FragColor.rgb *= 1.0 - ambientOcclusion();
+        }
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+    }
+`;
+
+class ModelLighting {
+    constructor(three) {
+        this.three = three;
+        this.viewport = new three.Vector4();
+        this.key = new three.DirectionalLight(0xfffaf3, 2.45);
+    }
+
+    setRenderer(renderer) {
+        this.renderer = renderer;
+    }
+
+    setMainCamera(camera) {
+        this.camera = camera;
+    }
+
+    setMainScene(scene) {
+        this.scene = scene;
+        this.environment = scene.environmentIntensity;
+        scene.environmentIntensity = 0.34;
+
+        // model-viewer centres the model at the origin. Fit the shadow frustum
+        // to its bounding sphere so metres and millimetres produce the same result.
+        const radius = Math.max(scene.boundingSphere.radius, 0.0001);
+        this.key.position.set(-4.3, 7, 3.8).setLength(radius * 2);
+        this.key.castShadow = true;
+        const { shadow } = this.key;
+        Object.assign(shadow.camera, {
+            left: -radius, right: radius, bottom: -radius, top: radius,
+            near: radius * 0.25, far: radius * 4,
+        });
+        shadow.camera.updateProjectionMatrix();
+        const resolution = matchMedia("(max-width: 700px)").matches ? 1024 : 2048;
+        shadow.mapSize.set(resolution, resolution);
+        shadow.bias = -0.00015;
+        shadow.normalBias = radius * 0.0009;
+        shadow.radius = 3;
+        shadow.intensity = 0.85;
+        // Orbit and zoom move the camera. The unanimated GLB and light stay fixed.
+        shadow.autoUpdate = false;
+        shadow.needsUpdate = true;
+        scene.model.traverse(object => {
+            if (object.isMesh) object.receiveShadow = true;
+        });
+        scene.add(this.key);
+        scene.queueRender();
+    }
+
+    // model-viewer calls both hooks even when it scales the viewport independently.
+    beforeRender() {}
+    setSize() {}
+
+    prepareOcclusion() {
+        const three = this.three;
+        const gl = this.renderer.getContext();
+        if (!gl.getExtension("EXT_color_buffer_float")) return;
+        this.target = new three.WebGLRenderTarget(1, 1, {
+            type: three.HalfFloatType,
+            depthTexture: new three.DepthTexture(1, 1),
+            samples: gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES).includes(4) ? 4 : 0,
+        });
+        this.screen = new three.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        this.quad = new three.Mesh(new three.PlaneGeometry(2, 2), new three.ShaderMaterial({
+            uniforms: {
+                image: { value: this.target.texture },
+                depthMap: { value: this.target.depthTexture },
+                inverseProjection: { value: this.camera.projectionMatrixInverse },
+                radius: { value: Math.max(this.scene.boundingSphere.radius, 0.0001) * 0.16 },
+                strength: { value: 4.2 },
+            },
+            vertexShader: `
+                varying vec2 coord;
+                void main() {
+                    coord = uv;
+                    gl_Position = vec4(position.xy, 0.0, 1.0);
+                }
+            `,
+            fragmentShader: occlusionShader,
+            depthTest: false,
+            depthWrite: false,
+        }));
+        this.quad.frustumCulled = false;
+    }
+
+    render() {
+        const { renderer, scene, camera, target } = this;
+        renderer.autoClear = true;
+        renderer.toneMapping = scene.toneMapping;
+        const previousShadows = renderer.shadowMap.enabled;
+        if (target) {
+            // Bound the offscreen buffers on high-DPI phones and large monitors.
+            const { z: width, w: height } = renderer.getViewport(this.viewport);
+            const scale = Math.min(1, Math.sqrt(1600000 / Math.max(1, width * height)));
+            target.setSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
+            renderer.setRenderTarget(target);
+        }
+        try {
+            renderer.shadowMap.enabled = true;
+            renderer.render(scene, camera);
+        } finally {
+            // model-viewer shares this renderer between instances and the floor shadow pass.
+            renderer.shadowMap.enabled = previousShadows;
+            if (target) {
+                renderer.setRenderTarget(null);
+                renderer.setViewport(this.viewport);
+            }
+        }
+        if (target) renderer.render(this.quad, this.screen);
+    }
+
+    dispose() {
+        this.scene.remove(this.key);
+        this.scene.environmentIntensity = this.environment;
+        this.key.dispose();
+        this.target?.dispose();
+        this.quad?.geometry.dispose();
+        this.quad?.material.dispose();
+    }
+}
+
 export function openModel(container, url, fail) {
     const controller = new AbortController();
     const { signal } = controller;
     let model;
+    let lighting;
     let source;
     let pendingZoom = 1;
 
     function destroy() {
         if (signal.aborted) return;
         controller.abort();
+        if (lighting) {
+            model.unregisterEffectComposer();
+            lighting.dispose();
+        }
         model?.remove();
         if (source) URL.revokeObjectURL(source);
     }
@@ -77,16 +259,20 @@ export function openModel(container, url, fail) {
 
     async function load() {
         requireWebGL();
-        const [{ ModelViewerElement }, file] = await Promise.all([
+        const [three, file] = await Promise.all([
             import("./lib/model-viewer/model-viewer.min.js"),
             readModel(url, signal),
         ]);
         if (signal.aborted) return;
+        const { ModelViewerElement } = three;
         ModelViewerElement.modelCacheSize = 0;
         model = document.createElement("model-viewer");
         if (!(model instanceof ModelViewerElement)) throw new Error("The model viewer could not start.");
         model.addEventListener("error", unavailable, { signal });
         model.addEventListener("load", () => {
+            lighting = new ModelLighting(three);
+            model.registerEffectComposer(lighting);
+            lighting.prepareOcclusion();
             model.setAttribute("data-ready", "");
             if (pendingZoom !== 1) zoom(pendingZoom);
         }, { signal, once: true });
@@ -100,12 +286,12 @@ export function openModel(container, url, fail) {
         model.setAttribute("camera-orbit", "33deg 71deg 105%");
         model.setAttribute("min-camera-orbit", "auto 6deg 105%");
         model.setAttribute("max-camera-orbit", "auto 174deg 105%");
-        model.setAttribute("field-of-view", "25deg");
+        model.setAttribute("field-of-view", "21deg");
         model.setAttribute("min-field-of-view", "6deg");
         model.setAttribute("max-field-of-view", "50deg");
         model.setAttribute("environment-image", "neutral");
         model.setAttribute("tone-mapping", "neutral");
-        model.setAttribute("exposure", "0.91");
+        model.setAttribute("exposure", "0.85");
         model.setAttribute("shadow-intensity", "0.95");
         model.setAttribute("shadow-softness", "0.9");
         source = URL.createObjectURL(file);

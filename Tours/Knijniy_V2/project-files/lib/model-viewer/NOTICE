@@ -15,8 +15,10 @@ decoder is replaced with an unsupported-format error. This omits the embedded
 WebAssembly binaries. The default locations for Draco, Basis and Lottie are
 empty. The source map link is removed. Smart Tour opens self-contained GLBs
 without requesting external decoders. The Shadow DOM style is unmodified.
+The final export statement exposes nine existing Three.js r174 types for
+directional lighting and screen-space ambient occlusion in media.js.
 Adapted model-viewer.min.js SHA-256 (LF)
-0895cf9f324ffbf85e2a3f00794b255364290117fa97290a06ac943b6ff25b71
+73ed55eb18fecc058d3d62670434b94a529d6a490359521498192d2337e24993
 
 The upstream bundle also includes code from these projects. License texts
 and copyright notices accompany the bundle in this directory.
