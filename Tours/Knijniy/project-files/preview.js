@@ -1,0 +1,106 @@
+import { sourceURL } from "./catalog.js";
+import { openModel, openPDF } from "./media.js";
+import { openDXF } from "./dxf.js";
+import { openTable } from "./table.js";
+import { setupZoom } from "./zoom.js";
+
+const get = id => document.getElementById(id);
+const content = get("content");
+const notice = get("notice");
+const zoom = setupZoom(content, get("level"));
+let current;
+let controls;
+
+export function kind(path) {
+    const extension = path.split(".").pop().toLowerCase();
+    if (/^(jpe?g|png|gif|webp|avif|bmp|svg)$/.test(extension)) return "image";
+    if (/^(xlsx?|ods|csv|tsv)$/.test(extension)) return "table";
+    if (extension === "glb") return "model";
+    if (extension === "dxf" || extension === "pdf") return extension;
+    return "download";
+}
+
+function showPages(page, count) {
+    zoom.reset();
+    get("pages").hidden = count < 2;
+    get("paging").textContent = page + " / " + count;
+    get("backpage").disabled = page <= 1;
+    get("forepage").disabled = page >= count;
+    get("backpage").onclick = () => current.goTo(page - 1);
+    get("forepage").onclick = () => current.goTo(page + 1);
+}
+
+function showImage(url, file, fail) {
+    const image = new Image();
+    image.alt = file.name;
+    image.draggable = false;
+    image.onload = () => {
+        if (file.path === file.preview) {
+            get("facts").textContent = image.naturalWidth + " × " + image.naturalHeight;
+        }
+        notice.textContent = "";
+        zoom.reset();
+    };
+    image.onerror = fail;
+    image.src = url;
+    content.append(image);
+    return {
+        destroy() {
+            image.onload = image.onerror = null;
+            image.removeAttribute("src");
+            image.remove();
+        },
+    };
+}
+
+export function preview(file) {
+    current?.destroy();
+    current = null;
+    controls = null;
+    content.replaceChildren();
+    zoom.reset();
+    get("controls").hidden = !file;
+    get("pages").hidden = get("dock").hidden = true;
+    get("link").hidden = get("download").hidden = !file;
+    get("filename").textContent = file?.name ?? "";
+    get("facts").textContent = "";
+    get("view").dataset.kind = "";
+    notice.textContent = "";
+    if (!file) return;
+
+    const type = kind(file.preview);
+    const url = sourceURL(file.preview);
+    const download = get("download");
+    download.href = sourceURL(file.path);
+    download.download = file.name;
+    get("view").dataset.kind = type;
+    get("facts").textContent = file.preview === file.path
+        ? (type === "dxf" ? "2D geometry" : "")
+        : "Preview · " + file.preview.split("/").pop();
+    get("dock").hidden = type === "table" || type === "download";
+    get("level").hidden = type === "model";
+    get("fit").hidden = type !== "model";
+    notice.textContent = "Loading…";
+
+    function unavailable() {
+        controls = null;
+        get("dock").hidden = get("pages").hidden = true;
+        content.replaceChildren();
+        notice.textContent = "Preview unavailable. Download the original to open it.";
+    }
+
+    controls = zoom;
+    if (type === "image") current = showImage(url, file, unavailable);
+    else if (type === "model") controls = current = openModel(content, url, unavailable);
+    else if (type === "pdf") current = openPDF(content, url, unavailable, showPages);
+    else if (type === "dxf") current = openDXF(content, url, unavailable);
+    else if (type === "table") current = openTable(content, url, unavailable);
+    else unavailable();
+}
+
+get("minus").onclick = () => controls?.zoom(1 / 1.25);
+get("plus").onclick = () => controls?.zoom(1.25);
+get("level").onclick = get("fit").onclick = () => controls?.reset();
+window.addEventListener("pagehide", event => {
+    if (!event.persisted) current?.destroy();
+});

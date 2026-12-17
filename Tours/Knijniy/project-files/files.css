@@ -1,0 +1,216 @@
+:root {
+    color-scheme: dark;
+    font: 16px / 1.4 system-ui, sans-serif;
+    color: #fff;
+    background: #171717;
+    --text-shadow: 0 1px 3px #000b;
+    --top: max(1rem, env(safe-area-inset-top));
+    --right: max(1rem, env(safe-area-inset-right));
+    --bottom: max(1rem, env(safe-area-inset-bottom));
+    --left: max(1rem, env(safe-area-inset-left));
+    --secondary: rgb(213 213 213 / 76%);
+    --button: 2.75rem;
+}
+
+* { box-sizing: border-box; }
+body, h1, p { margin: 0; }
+body { overflow: hidden; }
+[hidden] { display: none !important; }
+
+button, a, input {
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-decoration: none;
+}
+
+button, a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    gap: .45rem;
+    min-height: var(--button);
+    min-width: var(--button);
+    text-shadow: inherit;
+}
+
+button:disabled { opacity: .35; pointer-events: none; }
+:is(button, a):focus-visible { color: #fff; text-decoration: underline; outline: 0; }
+:is(button, a):focus-visible svg { stroke-width: 2.8; transform: scale(1.12); }
+input { cursor: text; appearance: none; outline: 0; caret-color: white; }
+
+.ico, .folder {
+    display: block;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+#panel, #canvasArea, #content, #notice { position: absolute; inset: 0; }
+#panel {
+    display: grid;
+    grid-template-columns: clamp(16rem, 20.5vw, 22rem) minmax(0, 1fr);
+    grid-template-rows: 100%;
+}
+
+#panel.focus { grid-template-columns: 1fr; background: #171717; }
+#panel.focus #tree { display: none; }
+#tree, #view { min-height: 0; min-width: 0; position: relative; }
+#tree { display: flex; flex-direction: column; padding: var(--top) 1rem var(--bottom) var(--left); }
+#project, footer, #actions, #controls, #dock, #pages { display: flex; align-items: center; }
+#project { min-height: 1.65rem; flex: none; }
+#crumb { min-width: 0; flex: 1; }
+h1, #filename { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+#project button { color: var(--secondary); min-width: 2.15rem; min-height: 2.25rem; margin: -.3rem 0; }
+#project .ico, #share .ico { width: 1rem; height: 1rem; }
+#project #up { margin-left: -.6rem; min-width: 1.9rem; }
+#project #up .ico { width: 1.3rem; height: 1.3rem; }
+#sort[aria-pressed=true] svg { transform: scaleY(-1); }
+#find { margin-top: 1.25rem; }
+#query { width: 100%; height: 2.1rem; font-size: .95rem; display: block; }
+#query::placeholder { color: var(--secondary); }
+#rows { margin: 1.75rem 0 1.5rem; overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; }
+
+.row {
+    display: flex;
+    width: 100%;
+    justify-content: start;
+    text-align: left;
+    gap: 0;
+    min-height: 2.35rem;
+    line-height: 1.35;
+    padding: .32rem 0;
+    color: #c5c5c5;
+    font-size: .96rem;
+}
+
+.row span:first-of-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dir { gap: .65rem; color: #eee; }
+.folder { height: 1rem; width: 1.04rem; stroke: none; fill: #b9b9b9; }
+.dir + .file { margin-top: 1.25rem; }
+.file .suffix { color: #929292; }
+.current, .current .suffix { font-weight: 650; color: #fff; }
+.empty { font-size: .92rem; color: var(--secondary); }
+#tree footer { margin-top: auto; font-size: .87rem; color: var(--secondary); }
+#view { isolation: isolate; overflow: hidden; background: #161616; }
+#canvasArea { overflow: hidden; }
+#content { display: grid; grid-template: 100% / 100%; place-items: center; touch-action: none; user-select: none; }
+#content > img, #content > canvas, model-viewer {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+model-viewer { background: transparent; --poster-color: transparent; --progress-bar-height: 0; }
+#content.grab { cursor: grab; }
+#content.grab:active { cursor: grabbing; }
+#view:not([data-kind=image]):not([data-kind=model]) #canvasArea {
+    inset: calc(var(--top) + 3.2rem) var(--right) calc(var(--bottom) + 3rem) 1rem;
+}
+
+#view[data-kind=table] #content { display: block; touch-action: auto; user-select: text; }
+#notice {
+    display: grid;
+    place-items: center;
+    color: #ddd;
+    font-size: .95rem;
+    text-align: center;
+    text-shadow: var(--text-shadow);
+    pointer-events: none;
+}
+
+#content:has(canvas, model-viewer[data-ready], .sheet-scroll table, .sheet-scroll p) + #notice { display: none; }
+#actions, #controls, #pages { position: absolute; z-index: 1; text-shadow: var(--text-shadow); }
+#actions .ico, #controls .ico, #pages .ico, .overlay #tree .ico { filter: drop-shadow(0 1px 2px #0009); }
+#actions { left: var(--left); top: var(--top); right: var(--right); align-items: flex-start; pointer-events: none; gap: .3rem; }
+#actions button, #actions a { pointer-events: auto; }
+#fileTop { flex: 1; min-width: 0; padding-right: .5rem; }
+#filename, #facts { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#filename { font-size: 1.05rem; }
+#facts { font-size: .88rem; color: var(--secondary); margin-top: .25rem; }
+#actions #sidebar, #close, .mobileClose { display: none; }
+#download { font-size: .95rem; }
+#link { margin-right: .5rem; }
+#controls { bottom: var(--bottom); right: var(--right); font-size: 1.4rem; }
+#controls, #dock { gap: .3rem; }
+#view[data-kind=image] :is(#controls, #actions) { text-shadow: 0 1px 3px #000d, 0 0 6px #0009; }
+#view[data-kind=image] .ico { filter: drop-shadow(0 1px 2px #000c); }
+#controls .ico { width: 1.24rem; height: 1.24rem; stroke-width: 2.05; }
+#level, #paging { font-size: .87rem; font-variant-numeric: tabular-nums; }
+#pages { left: var(--left); bottom: var(--bottom); }
+#message {
+    position: fixed;
+    bottom: var(--bottom);
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 92vw;
+    text-shadow: var(--text-shadow);
+    text-align: center;
+    pointer-events: none;
+    font-size: .88rem;
+}
+
+:root.overlay { background: #202020; }
+.overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
+    inset: calc(var(--top) + 3rem) var(--right) calc(var(--bottom) + 3rem) var(--left);
+}
+.overlay #panel:not(.focus) #view[data-kind=model] #canvasArea {
+    inset: 2rem 0;
+}
+.overlay #close { display: flex; margin-left: .75rem; }
+.overlay .row:not(.current), .overlay .file:not(.current) .suffix { color: #ddd; }
+
+@media (hover: hover) {
+    .row:hover, .row:hover .suffix, #project button:hover, #tree footer button:hover { color: white; }
+    #actions button:hover, #actions a:hover, #controls button:hover, #pages button:hover { opacity: .75; }
+}
+
+@media (min-width: 701px) {
+    :root:not(.overlay) #panel:not(.focus) #view:is([data-kind=image], [data-kind=model]) #fileTop {
+        visibility: hidden;
+    }
+}
+
+@media (max-width: 940px) {
+    #panel { grid-template-columns: 15.25rem minmax(0, 1fr); }
+    #download { font-size: 0; gap: 0; }
+    #actions { gap: 0; }
+    #actions #link, .overlay #close { margin: 0; }
+}
+
+@media (max-width: 700px) {
+    #panel { grid-template-columns: 100%; }
+    #panel:not(.compact) #view, #panel.compact #tree { display: none; }
+    .overlay .mobileClose, #actions #sidebar { display: flex; }
+    #project h1, #filename { font-size: 1rem; }
+    #project button { min-height: var(--button); }
+    #rows .row { min-height: var(--button); font-size: 1rem; }
+    #actions { left: calc(var(--left) - .65rem); right: calc(var(--right) - .65rem); }
+    #actions #fileTop { padding: 0 .2rem; }
+    #facts { font-size: .78rem; }
+    #controls { right: calc(var(--right) - .45rem); gap: 0; }
+    #pages { left: calc(var(--left) - .45rem); }
+    #pages button { min-width: 2.3rem; }
+    #enlarge { display: none; }
+    #view:not([data-kind=image]):not([data-kind=model]) #canvasArea,
+    .overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
+        inset: calc(var(--top) + 3.35rem) .5rem calc(var(--bottom) + 3.2rem);
+    }
+    #message { bottom: 5rem; width: max-content; }
+}
+
+@media (max-height: 500px) {
+    #rows { margin: .6rem 0; }
+    .row { min-height: 2.05rem; }
+    #tree footer { margin-bottom: -.6rem; }
+}
