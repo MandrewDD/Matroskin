@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; base-uri 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; frame-src 'self'; base-uri 'none'">
     <title>Smart Tour</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="viewer.css">
@@ -22,6 +22,11 @@
             <span class="quality-spinner" aria-hidden="true"></span>
             Improving quality…
         </p>
+        <button type="button" id="project-files-button" aria-haspopup="dialog"
+            aria-controls="project-dialog" hidden>Project Files</button>
+        <dialog id="project-dialog" aria-label="Project Files">
+            <form method="dialog"><button type="submit">Return to tour</button></form>
+        </dialog>
         <div class="lower-left">
             <div class="status-panel">
                 <p id="status" role="status">Loading tour…</p>

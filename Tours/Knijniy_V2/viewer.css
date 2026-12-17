@@ -134,6 +134,59 @@ body {
     display: none;
 }
 
+#project-files-button {
+    position: absolute;
+    z-index: 3;
+    top: calc(var(--top) - .55rem);
+    right: var(--right);
+    padding: 0;
+    min-height: 2.75rem;
+    text-shadow: var(--text-shadow);
+}
+
+#project-files-button:hover {
+    text-decoration: underline;
+}
+
+#tour:has(#project-files-button:not([hidden])) #quality-status {
+    top: calc(var(--top) + 1.9rem);
+}
+
+#project-dialog {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+#project-dialog::backdrop {
+    background: rgb(0 0 0 / 80%);
+}
+
+#project-dialog iframe {
+    display: block;
+    border: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#project-dialog form {
+    position: absolute;
+    z-index: 1;
+    top: var(--top);
+    right: var(--right);
+}
+
+#tour:has(#project-dialog[open]) :is(.scene-heading, .lower-left, #view-controls,
+    #quality-status, #project-files-button, .pnlm-hotspot-base) {
+    display: none;
+}
+
+#tour:has(#project-files-button:not([hidden])) .scene-heading,
 #tour:has(#quality-status:not([hidden])) .scene-heading {
     max-width: min(28rem, calc(100% - var(--left) - var(--right) - 10rem));
 }

@@ -1,0 +1,150 @@
+.sheet-preview {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    font: 14px/1.45 system-ui, sans-serif;
+    color: #f5f5f5;
+    text-align: left;
+    container-type: inline-size;
+}
+
+.sheet-scroll, .sheet-tabs {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #555 transparent;
+}
+
+.sheet-scroll table {
+    width: 100%;
+    border-spacing: 0;
+    color: inherit;
+    font: inherit;
+    user-select: text;
+}
+
+.sheet-scroll :is(td, th) {
+    padding: 8px 0;
+    font-weight: 400;
+    text-align: left;
+    vertical-align: baseline;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    max-width: 32em;
+}
+
+.sheet-scroll tr > * + * {
+    padding-left: clamp(14px, 2.6cqw, 36px);
+}
+
+.sheet-scroll th, .sheet-scroll p {
+    color: #aaa;
+    font-size: 13px;
+    padding-block: 14px;
+}
+
+.sheet-scroll th {
+    white-space: pre;
+}
+
+.sheet-scroll .sheet-caption {
+    padding-block: 3px;
+    color: #b5b5b5;
+}
+
+.sheet-scroll tr:first-child .sheet-caption {
+    color: white;
+    font-weight: 600;
+}
+
+.sheet-scroll .sheet-number {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.sheet-tabs {
+    display: flex;
+    gap: 26px;
+}
+
+.sheet-tabs button {
+    appearance: none;
+    color: #aaa;
+    font: inherit;
+    padding: 0;
+    border: 0;
+    min-height: 44px;
+    background: transparent;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.sheet-tabs button[aria-pressed="true"] {
+    color: white;
+    font-weight: 600;
+}
+
+.sheet-tabs button:hover, .sheet-tabs button:focus-visible {
+    color: white;
+}
+
+@container (max-width: 740px) {
+    .sheet-scroll table {
+        font-size: 13px;
+    }
+
+    .sheet-scroll table:not(.sheet-list) :is(td, th) {
+        white-space: pre;
+    }
+
+    .sheet-scroll .sheet-list, .sheet-list tbody {
+        display: block;
+    }
+
+    .sheet-list .sheet-head {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .sheet-list tr:not(.sheet-head) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) fit-content(40%);
+        gap: 2px 12px;
+        padding-block: 10px;
+    }
+
+    .sheet-list tr:has(.sheet-caption) {
+        padding-block: 3px;
+    }
+
+    .sheet-scroll .sheet-list tr > td {
+        padding: 0;
+        grid-column: 1 / -1;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .sheet-scroll .sheet-list td:first-child:not(.sheet-caption) {
+        grid-column: 1;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .sheet-scroll .sheet-list td.sheet-number {
+        grid-area: 1 / 2;
+        font-size: 14px;
+    }
+
+    .sheet-list td[data-label]::before {
+        content: attr(data-label) "  ";
+        color: #aaa;
+    }
+}

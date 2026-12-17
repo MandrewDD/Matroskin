@@ -266,6 +266,34 @@ function createMarker(container, { name, label, count, scale, open, highlight })
     container.append(button);
 }
 
+async function enableProjectFiles(tour, viewer) {
+    const { readIndex } = await import("./project-files/catalog.js");
+    const files = await readIndex(tour.projectFiles ?? []);
+    if (!files.length) return;
+
+    const button = document.getElementById("project-files-button");
+    const dialog = document.getElementById("project-dialog");
+    const fallback = dialog.querySelector("form");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+        viewer.stopMovement();
+        if (viewer.isOrientationActive()) viewer.stopOrientation();
+
+        const frame = document.createElement("iframe");
+        frame.title = "Project Files";
+        // The embedded browser shares this exact index, even during a Pages update.
+        frame.projectFiles = files;
+        frame.src = "project-files/index.html";
+        fallback.hidden = false;
+        dialog.append(frame);
+        dialog.addEventListener("close", () => {
+            frame.remove();
+            button.focus({ preventScroll: true });
+        }, { once: true });
+        dialog.showModal();
+    });
+}
+
 function createViewer(tour, scenes, base) {
     const options = Object.create(null);
     let activeScene;
@@ -492,6 +520,9 @@ function createViewer(tour, scenes, base) {
 
     // Load after subscribing so every scene load uses the same status handlers.
     void loadScene(tour.start);
+    enableProjectFiles(tour, viewer).catch(error => {
+        console.warn("Could not load the project file list.", error);
+    });
 }
 
 async function openTour() {
