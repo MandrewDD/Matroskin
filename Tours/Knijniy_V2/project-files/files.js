@@ -31,7 +31,7 @@ const panel = get("panel");
 const rows = get("rows");
 const query = get("query");
 const narrow = matchMedia("(max-width: 700px)");
-const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const collator = new Intl.Collator("ru", { numeric: true, sensitivity: "base" });
 const frame = window.frameElement;
 const dialog = frame?.closest("#project-dialog");
 let directory = "";
@@ -57,9 +57,9 @@ async function share(path) {
     const url = linkTo(path);
     try {
         await navigator.clipboard.writeText(url);
-        notify("Link copied");
+        notify("Ссылка скопирована");
     } catch {
-        window.prompt("Copy link", url);
+        window.prompt("Скопируйте ссылку", url);
     }
 }
 
@@ -112,7 +112,7 @@ function listFiles(file) {
     if (!items.length) {
         const empty = document.createElement("p");
         empty.className = "empty";
-        empty.textContent = search ? "No matching files" : "No files in this folder";
+        empty.textContent = search ? "Ничего не найдено" : "В этой папке нет файлов";
         rows.append(empty);
     }
     const first = results.find(item => kind(item.preview) === "image") ?? results[0];
@@ -131,7 +131,7 @@ function openFolder(path, file) {
     directory = path;
     setSearch(false);
     get("up").hidden = !path;
-    get("crumb").textContent = path.split("/").pop() || "Project Files";
+    get("crumb").textContent = path.split("/").pop() || "Файлы проекта";
     get("crumb").title = path;
     listFiles(file);
     rows.scrollTop = 0;
@@ -150,14 +150,14 @@ function openLink() {
     else if (catalog.folders.has(path)) openFolder(path);
     else {
         openFolder("");
-        notify("This file or folder is no longer available.");
+        notify("Файл или папка больше недоступны.");
     }
 }
 
 function expand(active) {
     panel.classList.toggle("focus", active);
     get("enlarge").setAttribute("aria-pressed", String(active));
-    get("enlarge").title = active ? "Show files" : "Expand preview";
+    get("enlarge").title = active ? "Показать файлы" : "Развернуть просмотр";
     get("enlarge").setAttribute("aria-label", get("enlarge").title);
     get("enlarge").replaceChildren(icon(active ? "reduce" : "full"));
 }
@@ -243,5 +243,5 @@ async function start() {
 
 start().catch(error => {
     console.warn("Could not load Project Files.", error);
-    rows.textContent = "Could not load the file list. Check the published tour and reload.";
+    rows.textContent = "Не удалось загрузить список файлов. Проверьте публикацию тура и обновите страницу.";
 });

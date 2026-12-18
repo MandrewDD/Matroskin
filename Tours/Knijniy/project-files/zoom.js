@@ -1,3 +1,11 @@
+// Vector previews can redraw at the current resolution instead of enlarging a bitmap.
+const renderers = new WeakMap();
+
+export function setViewportRenderer(content, render) {
+    if (render) renderers.set(content, render);
+    else renderers.delete(content);
+}
+
 // Zoom an image or a canvas about the pointer. The model viewer handles its own gestures.
 export function setupZoom(content, level) {
     const touches = new Map();
@@ -12,6 +20,8 @@ export function setupZoom(content, level) {
         y = Math.max(-maxY, Math.min(maxY, y));
         level.textContent = Math.round(scale * 100) + "%";
         content.classList.toggle("grab", scale > 1);
+        const render = renderers.get(content);
+        if (render) return render(scale, x, y);
         const element = content.querySelector("img, canvas");
         if (element) element.style.transform = "translate(" + x + "px," + y + "px) scale(" + scale + ")";
     }

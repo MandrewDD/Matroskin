@@ -5,7 +5,16 @@ const tau = 2 * Math.PI;
 const maxBytes = 100 * 1024 * 1024;
 const maxPoints = 1_000_000;
 
-function* entities(text) {
+// Metres per model-space unit, indexed by the DXF HEADER variable $INSUNITS.
+// Unitless drawings have no reliable physical scale.
+const surveyFoot = 1200 / 3937;
+const metresPerUnit = [
+    null, 0.0254, 0.3048, 1609.344, 0.001, 0.01, 1, 1000, 2.54e-8, 2.54e-5,
+    0.9144, 1e-10, 1e-9, 1e-6, 0.1, 10, 100, 1e9, 149597870700, 9.46073e15, 3.08568e16,
+    surveyFoot, surveyFoot / 12, surveyFoot * 3, surveyFoot * 5280,
+];
+
+function* entities(text, header) {
     // Read one pair at a time. OLE and other binary payloads can dominate the file.
     let pos = 0;
     function line() {
@@ -15,7 +24,7 @@ function* entities(text) {
         return value;
     }
 
-    let section, object, loop;
+    let section, variable, object, loop;
     while (pos < text.length) {
         const code = Number(line());
         const raw = line();
@@ -30,6 +39,10 @@ function* entities(text) {
             continue;
         }
         if (section === null && code === 2) section = raw;
+        if (section === "HEADER") {
+            if (code === 9) variable = raw;
+            if (variable === "$INSUNITS" && code === 70) header.units = Number(raw);
+        }
         if (!object) continue;
 
         const value = Number(raw);
@@ -121,7 +134,8 @@ function spline(draw, { points, knots, weights, 71: degree }) {
     }
 }
 
-function render(text) {
+function parseDrawing(text) {
+    const header = {};
     let count = 0;
     let left = Infinity, bottom = Infinity, right = -Infinity, top = -Infinity;
     const paths = [];
@@ -140,7 +154,7 @@ function render(text) {
         };
     }
 
-    for (const entity of entities(text)) {
+    for (const entity of entities(text, header)) {
         const { type, 10: x, 20: y, 11: dx, 21: dy, 40: radius } = entity;
         if (entity[210] || entity[220]) continue;
         const sign = entity[230] < 0 ? -1 : 1;
@@ -167,36 +181,66 @@ function render(text) {
     const width = right - left, height = top - bottom;
     const extent = Math.max(width, height);
     if (!(extent > 0) || !Number.isFinite(extent)) throw new Error("No 2D geometry.");
-    const scale = 3840 / extent;
-    const canvas = new OffscreenCanvas(Math.ceil(width * scale) + 160, Math.ceil(height * scale) + 160);
-    const ctx = canvas.getContext("2d");
-    ctx.lineWidth = 3.6;
-    ctx.lineJoin = ctx.lineCap = "round";
-    ctx.strokeStyle = "#f4f4f4";
+    // Keep a single vector path centred close to zero, even for survey coordinates.
+    const centreX = left + width / 2;
+    const centreY = bottom + height / 2;
+    const geometry = new Path2D();
     for (const points of paths) {
         if (points.length < 4) continue;
-        ctx.beginPath();
-        ctx.moveTo(80 + (points[0] - left) * scale, 80 + (top - points[1]) * scale);
+        geometry.moveTo(points[0] - centreX, centreY - points[1]);
         for (let i = 2; i < points.length; i += 2) {
-            ctx.lineTo(80 + (points[i] - left) * scale, 80 + (top - points[i + 1]) * scale);
+            geometry.lineTo(points[i] - centreX, centreY - points[i + 1]);
         }
-        ctx.stroke();
     }
-    return canvas.transferToImageBitmap();
+    const unit = metresPerUnit[header.units];
+    const metre = unit ? 1 / unit : null;
+    const padding = extent / 24;
+    return { geometry, centreX, centreY, metre, width: width + padding, height: height + padding };
 }
 
-self.onmessage = async ({ data: url }) => {
+function draw(drawing, view) {
+    const { width, height, zoom, x, y, ratio } = view;
+    const scale = Math.min(width / drawing.width, height / drawing.height) * zoom;
+    const cx = width / 2 + x;
+    const cy = height / 2 + y;
+    const canvas = new OffscreenCanvas(Math.round(width * ratio), Math.round(height * ratio));
+    const ctx = canvas.getContext("2d");
+    ctx.scale(canvas.width / width, canvas.height / height);
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    // Preserve fine detail. A 20x close-up adds less than half a CSS pixel.
+    ctx.lineWidth = (0.56 + 0.105 * Math.log2(zoom)) / scale;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.strokeStyle = "#f4f4f4";
+    ctx.stroke(drawing.geometry);
+
+    const { metre, centreX, centreY } = drawing;
+    const grid = metre && {
+        step: metre * scale,
+        x: cx - (centreX % metre) * scale,
+        y: cy + (centreY % metre) * scale,
+    };
+    const image = canvas.transferToImageBitmap();
+    self.postMessage({ image, grid, zoom }, [image]);
+}
+
+async function load(url) {
+    const response = await fetch(url, { mode: "same-origin", redirect: "error" });
+    if (!response.ok || Number(response.headers.get("content-length")) > maxBytes) {
+        throw new Error("DXF unavailable.");
+    }
+    const file = await response.blob();
+    if (file.size > maxBytes) throw new Error("DXF too large.");
+    const text = await file.text();
+    if (text.startsWith("AutoCAD Binary DXF")) throw new Error("Binary DXF.");
+    return parseDrawing(text);
+}
+
+let drawing;
+self.onmessage = async ({ data }) => {
     try {
-        const response = await fetch(url, { mode: "same-origin", redirect: "error" });
-        if (!response.ok || Number(response.headers.get("content-length")) > maxBytes) {
-            throw new Error("DXF unavailable.");
-        }
-        const file = await response.blob();
-        if (file.size > maxBytes) throw new Error("DXF too large.");
-        const text = await file.text();
-        if (text.startsWith("AutoCAD Binary DXF")) throw new Error("Binary DXF.");
-        const image = render(text);
-        self.postMessage(image, [image]);
+        if (data.url) drawing = await load(data.url);
+        draw(drawing, data);
     } catch {
         self.postMessage(null);
     }

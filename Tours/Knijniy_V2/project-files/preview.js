@@ -10,6 +10,14 @@ const notice = get("notice");
 const zoom = setupZoom(content, get("level"));
 let current;
 let controls;
+const gridButton = get("grid");
+
+gridButton.onclick = () => {
+    const visible = gridButton.getAttribute("aria-pressed") !== "true";
+    gridButton.setAttribute("aria-pressed", String(visible));
+    gridButton.title = visible ? "Скрыть метровую сетку" : "Показать метровую сетку";
+    current?.setGridVisible?.(visible);
+};
 
 export function kind(path) {
     const extension = path.split(".").pop().toLowerCase();
@@ -60,6 +68,7 @@ export function preview(file) {
     content.replaceChildren();
     zoom.reset();
     get("controls").hidden = !file;
+    gridButton.hidden = true;
     get("pages").hidden = get("dock").hidden = true;
     get("link").hidden = get("download").hidden = !file;
     get("filename").textContent = file?.name ?? "";
@@ -75,25 +84,31 @@ export function preview(file) {
     download.download = file.name;
     get("view").dataset.kind = type;
     get("facts").textContent = file.preview === file.path
-        ? (type === "dxf" ? "2D geometry" : "")
-        : "Preview · " + file.preview.split("/").pop();
+        ? (type === "dxf" ? "Чертёж 2D" : "")
+        : "Предпросмотр · " + file.preview.split("/").pop();
     get("dock").hidden = type === "table" || type === "download";
     get("level").hidden = type === "model";
     get("fit").hidden = type !== "model";
-    notice.textContent = "Loading…";
+    notice.textContent = "Загрузка…";
 
     function unavailable() {
         controls = null;
+        gridButton.hidden = true;
         get("dock").hidden = get("pages").hidden = true;
         content.replaceChildren();
-        notice.textContent = "Preview unavailable. Download the original to open it.";
+        notice.textContent = "Предпросмотр недоступен. Скачайте файл, чтобы его открыть.";
     }
 
     controls = zoom;
     if (type === "image") current = showImage(url, file, unavailable);
     else if (type === "model") controls = current = openModel(content, url, unavailable);
     else if (type === "pdf") current = openPDF(content, url, unavailable, showPages);
-    else if (type === "dxf") current = openDXF(content, url, unavailable);
+    else if (type === "dxf") {
+        current = openDXF(content, url, unavailable, () => {
+            gridButton.hidden = false;
+            current.setGridVisible(gridButton.getAttribute("aria-pressed") === "true");
+        });
+    }
     else if (type === "table") current = openTable(content, url, unavailable);
     else unavailable();
 }

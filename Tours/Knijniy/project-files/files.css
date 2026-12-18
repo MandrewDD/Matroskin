@@ -66,7 +66,7 @@ input { cursor: text; appearance: none; outline: 0; caret-color: white; }
 #tree { display: flex; flex-direction: column; padding: var(--top) 1rem var(--bottom) var(--left); }
 #project, footer, #actions, #controls, #dock, #pages { display: flex; align-items: center; }
 #project { min-height: 1.65rem; flex: none; }
-#crumb { min-width: 0; flex: 1; }
+#crumb { min-width: 0; flex: 1; font-size: clamp(1rem, 1.53vw, 1.2rem); }
 h1, #filename { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 #project button { color: var(--secondary); min-width: 2.15rem; min-height: 2.25rem; margin: -.3rem 0; }
 #project .ico, #share .ico { width: 1rem; height: 1rem; }
@@ -112,6 +112,18 @@ h1, #filename { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.25; font-wei
 }
 
 model-viewer { background: transparent; --poster-color: transparent; --progress-bar-height: 0; }
+/* Keep strokes at one screen pixel while the distance between metres changes. */
+#content.dxf-grid {
+    --grid-ink: rgb(157 207 255 / 19%);
+    background-image:
+        repeating-linear-gradient(to right,
+            var(--grid-ink) var(--grid-x) calc(var(--grid-x) + 1px),
+            transparent calc(var(--grid-x) + 1px) calc(var(--grid-x) + var(--grid-step))),
+        repeating-linear-gradient(to bottom,
+            var(--grid-ink) var(--grid-y) calc(var(--grid-y) + 1px),
+            transparent calc(var(--grid-y) + 1px) calc(var(--grid-y) + var(--grid-step)));
+}
+
 #content.grab { cursor: grab; }
 #content.grab:active { cursor: grabbing; }
 #view:not([data-kind=image]):not([data-kind=model]) #canvasArea {
@@ -147,7 +159,21 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
 #view[data-kind=image] .ico { filter: drop-shadow(0 1px 2px #000c); }
 #controls .ico { width: 1.24rem; height: 1.24rem; stroke-width: 2.05; }
 #level, #paging { font-size: .87rem; font-variant-numeric: tabular-nums; }
-#pages { left: var(--left); bottom: var(--bottom); }
+#pages, #grid { left: var(--left); bottom: var(--bottom); }
+#grid {
+    position: absolute;
+    color: var(--secondary);
+    font-size: .87rem;
+}
+#grid[aria-pressed=true] { color: #a7ceee; }
+#grid::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background:
+        linear-gradient(to right, currentColor 1px, transparent 1px) center / 5px 100%,
+        linear-gradient(to bottom, currentColor 1px, transparent 1px) center / 100% 5px;
+}
 #message {
     position: fixed;
     bottom: var(--bottom);

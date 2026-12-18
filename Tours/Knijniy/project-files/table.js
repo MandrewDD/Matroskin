@@ -163,7 +163,7 @@ function drawSheet(view, { names, index, rows, width, left, limited }) {
     view.replaceChildren(table);
     if (limited || !rows.length) {
         const note = document.createElement("p");
-        note.textContent = limited ? "Partial preview. Download the file for all cells." : "Empty sheet";
+        note.textContent = limited ? "Показана часть таблицы. Скачайте файл, чтобы увидеть все данные." : "Пустой лист";
         view.prepend(note);
     }
     view.scrollTo(0, 0);

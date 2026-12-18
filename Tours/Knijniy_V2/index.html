@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,48 +13,48 @@
 </head>
 <body>
     <main id="tour">
-        <div id="panorama" role="region" aria-label="Interactive panorama"></div>
+        <div id="panorama" role="region" aria-label="Интерактивная панорама"></div>
         <header class="scene-heading">
             <h1 id="tour-title"><a id="catalog-link">Smart Tour</a></h1>
             <p id="scene-title" aria-live="polite"></p>
         </header>
         <p id="quality-status" role="status" hidden>
             <span class="quality-spinner" aria-hidden="true"></span>
-            Improving quality…
+            Загрузка оригинала…
         </p>
         <button type="button" id="project-files-button" aria-haspopup="dialog"
-            aria-controls="project-dialog" hidden>Project Files</button>
-        <dialog id="project-dialog" aria-label="Project Files">
-            <form method="dialog"><button type="submit">Return to tour</button></form>
+            aria-controls="project-dialog" hidden>Файлы проекта</button>
+        <dialog id="project-dialog" aria-label="Файлы проекта">
+            <form method="dialog"><button type="submit">Вернуться в тур</button></form>
         </dialog>
         <div class="lower-left">
             <div class="status-panel">
-                <p id="status" role="status">Loading tour…</p>
-                <button type="button" id="return-scene" hidden>Return to previous scene</button>
-                <noscript><p>Enable JavaScript to view this tour.</p></noscript>
+                <p id="status" role="status">Загрузка тура…</p>
+                <button type="button" id="return-scene" hidden>Вернуться к предыдущей панораме</button>
+                <noscript><p>Включите JavaScript для просмотра тура.</p></noscript>
             </div>
             <div id="map-controls" hidden>
                 <button type="button" id="toggle-map" aria-controls="tour-map" aria-expanded="true"
-                    aria-label="Hide map" title="Hide map"></button>
-                <div id="tour-map" role="group" aria-label="Tour map">
-                    <img id="map-image" alt="">
+                    aria-label="Скрыть карту" title="Скрыть карту"></button>
+                <div id="tour-map" role="group" aria-label="Карта тура">
+                    <img id="map-image" alt="Расположение панорам">
                     <div id="map-points"></div>
                 </div>
             </div>
         </div>
-        <div id="view-controls" aria-label="Panorama controls" role="group" hidden>
-            <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
-            <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-            <button type="button" id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>
+        <div id="view-controls" aria-label="Управление панорамой" role="group" hidden>
+            <button type="button" id="zoom-out" aria-label="Отдалить" title="Отдалить">−</button>
+            <button type="button" id="zoom-in" aria-label="Приблизить" title="Приблизить">+</button>
+            <button type="button" id="fullscreen" aria-label="На весь экран" title="На весь экран" hidden>
                 <span class="fullscreen-icon" aria-hidden="true"></span>
             </button>
-            <button type="button" id="gyro" aria-label="Gyroscope" title="Gyroscope" aria-pressed="false" hidden>G</button>
+            <button type="button" id="gyro" aria-label="Гироскоп" title="Гироскоп" aria-pressed="false" hidden>Г</button>
         </div>
         <dialog id="destinations" aria-labelledby="destinations-title">
-            <h2 id="destinations-title">Choose a destination</h2>
+            <h2 id="destinations-title">Выберите панораму</h2>
             <div id="destination-options"></div>
             <form method="dialog">
-                <button type="submit">Cancel</button>
+                <button type="submit">Отмена</button>
             </form>
         </dialog>
     </main>

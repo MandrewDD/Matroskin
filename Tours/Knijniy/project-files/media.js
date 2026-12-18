@@ -46,7 +46,7 @@ function requireWebGL() {
 }
 
 // Reconstruct view-space points from the same depth buffer as the visible GLB.
-// A world-space radius relative to the model keeps creases stable during zoom.
+// Bound the sampling footprint during zoom so narrow objects cannot cast distant copies.
 const occlusionShader = `
     varying vec2 coord;
     uniform sampler2D image;
@@ -62,33 +62,41 @@ const occlusionShader = `
     }
 
     // Prefer the neighbour on the same surface at silhouettes.
-    vec3 tangentAt(vec3 p, vec2 offset) {
-        vec3 a = positionAt(coord + offset) - p;
-        vec3 b = p - positionAt(coord - offset);
+    vec3 tangentAt(vec2 centre, vec3 p, vec2 offset) {
+        vec3 a = positionAt(centre + offset) - p;
+        vec3 b = p - positionAt(centre - offset);
         return abs(a.z) < abs(b.z) ? a : b;
     }
 
     float ambientOcclusion() {
-        vec3 p = positionAt(coord);
+        // Reconstruct points at depth texel centres, even when upscaling.
         vec2 pixel = 1.0 / vec2(textureSize(depthMap, 0));
-        vec3 normal = cross(tangentAt(p, vec2(pixel.x, 0.0)), tangentAt(p, vec2(0.0, pixel.y)));
+        vec2 cell = floor(coord / pixel);
+        vec2 centre = (cell + 0.5) * pixel;
+        vec3 p = positionAt(centre);
+        vec3 normal = cross(tangentAt(centre, p, vec2(pixel.x, 0.0)),
+                            tangentAt(centre, p, vec2(0.0, pixel.y)));
         float normalLength = length(normal);
         if (normalLength == 0.0) return 0.0;
         normal /= normalLength;
         vec2 projection = vec2(inverseProjection[0][0], inverseProjection[1][1]);
-        vec2 reach = min(vec2(0.25), radius / (-2.0 * p.z * projection));
+        vec2 span = -2.0 * p.z * projection;
+        float reachRadius = min(radius, span.y * min(0.06, 28.0 * pixel.y));
+        vec2 reach = reachRadius / span;
         float sum = 0.0;
-        vec2 dir = vec2(1.0, 0.0);
-        // Golden-angle spiral, with more samples near the centre.
+        // Interleaved gradient noise rotates the spiral per texel, stable across frames.
+        float angle = 6.2831853 * fract(52.982 * fract(dot(cell, vec2(0.06711056, 0.00583715))));
+        vec2 dir = vec2(cos(angle), sin(angle));
         const int steps = 20;
         for (int i = 0; i < steps; i++) {
-            vec2 uv = coord + dir * reach * ((float(i) + 0.5) / float(steps));
+            vec2 offset = dir * reach * ((float(i) + 0.5) / float(steps));
+            vec2 uv = centre + round(offset / pixel) * pixel;
             dir = mat2(-0.73737, 0.67549, -0.67549, -0.73737) * dir;
             if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) continue;
             vec3 delta = positionAt(uv) - p;
-            float distanceToPoint = max(length(delta), radius * 0.001);
+            float distanceToPoint = max(length(delta), reachRadius * 0.001);
             float facing = max(0.0, dot(normal, delta) / distanceToPoint - 0.08);
-            sum += facing * (1.0 - smoothstep(0.18 * radius, radius, distanceToPoint));
+            sum += facing * (1.0 - smoothstep(0.18 * reachRadius, reachRadius, distanceToPoint));
         }
         return min(0.62, strength * sum / float(steps));
     }
@@ -170,7 +178,7 @@ class ModelLighting {
                 depthMap: { value: this.target.depthTexture },
                 inverseProjection: { value: this.camera.projectionMatrixInverse },
                 radius: { value: Math.max(this.scene.boundingSphere.radius, 0.0001) * 0.16 },
-                strength: { value: 4.2 },
+                strength: { value: 3.7 },
             },
             vertexShader: `
                 varying vec2 coord;
@@ -191,6 +199,7 @@ class ModelLighting {
         renderer.autoClear = true;
         renderer.toneMapping = scene.toneMapping;
         const previousShadows = renderer.shadowMap.enabled;
+        const previousNear = camera.near;
         if (target) {
             // Bound the offscreen buffers on high-DPI phones and large monitors.
             const { z: width, w: height } = renderer.getViewport(this.viewport);
@@ -199,17 +208,32 @@ class ModelLighting {
             renderer.setRenderTarget(target);
         }
         try {
+            // The orbit target is inside the model. Leave two radii of clearance
+            // and use the empty space in front to improve depth precision on flat walls.
+            const clearance = camera.position.length() - 2 * scene.boundingSphere.radius;
+            if (target && clearance * 0.5 > previousNear) {
+                camera.near = clearance * 0.5;
+                camera.updateProjectionMatrix();
+            }
             renderer.shadowMap.enabled = true;
             renderer.render(scene, camera);
-        } finally {
-            // model-viewer shares this renderer between instances and the floor shadow pass.
-            renderer.shadowMap.enabled = previousShadows;
             if (target) {
                 renderer.setRenderTarget(null);
                 renderer.setViewport(this.viewport);
+                renderer.render(this.quad, this.screen);
+            }
+        } finally {
+            // model-viewer shares this renderer between instances and the floor shadow pass.
+            renderer.shadowMap.enabled = previousShadows;
+            if (target && renderer.getRenderTarget() === target) {
+                renderer.setRenderTarget(null);
+                renderer.setViewport(this.viewport);
+            }
+            if (camera.near !== previousNear) {
+                camera.near = previousNear;
+                camera.updateProjectionMatrix();
             }
         }
-        if (target) renderer.render(this.quad, this.screen);
     }
 
     dispose() {
@@ -277,6 +301,15 @@ export function openModel(container, url, fail) {
             if (pendingZoom !== 1) zoom(pendingZoom);
         }, { signal, once: true });
 
+        model.alt = "Трёхмерная модель";
+        model.a11y = {
+            "interaction-prompt": "Вращайте модель мышью, пальцем или клавишами со стрелками.",
+            front: "Вид спереди", right: "Вид справа", back: "Вид сзади", left: "Вид слева",
+            "upper-front": "Вид сверху спереди", "upper-right": "Вид сверху справа",
+            "upper-back": "Вид сверху сзади", "upper-left": "Вид сверху слева",
+            "lower-front": "Вид снизу спереди", "lower-right": "Вид снизу справа",
+            "lower-back": "Вид снизу сзади", "lower-left": "Вид снизу слева",
+        };
         model.setAttribute("camera-controls", "");
         model.setAttribute("disable-pan", "");
         model.setAttribute("disable-tap", "");
@@ -343,6 +376,7 @@ export function openPDF(container, url, fail, setPages) {
         const pixels = Math.min(3200, Math.max(1800, longest * 2));
         const viewport = page.getViewport({ scale: pixels / Math.max(width, height) });
         const next = document.createElement("canvas");
+        next.setAttribute("aria-label", `Страница ${pageNumber} из ${pdf.numPages}`);
         next.width = Math.ceil(viewport.width);
         next.height = Math.ceil(viewport.height);
         drawing = page.render({ canvas: next, viewport });

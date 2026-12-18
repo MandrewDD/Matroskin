@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-yhlpZVZMy2vXExwTGihUWVSrOxyhMuvj+Ygg7pyBWek='; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src 'self'; base-uri 'none'">
-    <title>Project Files</title>
+    <title>Файлы проекта</title>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="files.css">
     <link rel="stylesheet" href="table.css">
@@ -14,43 +14,44 @@
     <main id="panel">
         <aside id="tree">
             <header id="project">
-                <button id="up" data-icon="left" title="Parent folder" hidden></button>
-                <h1 id="crumb">Project Files</h1>
-                <button id="sort" title="Reverse order" data-icon="sort" aria-pressed="false"></button>
-                <button id="search" data-icon="search" title="Search files" aria-expanded="false"></button>
-                <button class="mobileClose" data-icon="x" title="Return to tour"></button>
+                <button id="up" data-icon="left" title="На уровень выше" hidden></button>
+                <h1 id="crumb">Файлы проекта</h1>
+                <button id="sort" title="Обратный порядок" data-icon="sort" aria-pressed="false"></button>
+                <button id="search" data-icon="search" title="Найти файл" aria-expanded="false"></button>
+                <button class="mobileClose" data-icon="x" title="Вернуться в тур"></button>
             </header>
             <label id="find" hidden>
-                <input id="query" type="search" autocomplete="off" placeholder="Search project" aria-label="Search project">
+                <input id="query" type="search" autocomplete="off" placeholder="Поиск по проекту" aria-label="Поиск по проекту">
             </label>
-            <nav id="rows" aria-label="Folders and files"></nav>
-            <footer><button id="share" data-icon="link">Copy folder link</button></footer>
+            <nav id="rows" aria-label="Папки и файлы"></nav>
+            <footer><button id="share" data-icon="link">Ссылка на папку</button></footer>
         </aside>
-        <section id="view" aria-label="Preview">
+        <section id="view" aria-label="Предпросмотр">
             <div id="canvasArea">
                 <div id="content"></div>
                 <p id="notice" role="status"></p>
             </div>
             <div id="actions">
-                <button id="sidebar" data-icon="left" title="Back to files"></button>
+                <button id="sidebar" data-icon="left" title="Вернуться к файлам"></button>
                 <div id="fileTop"><strong id="filename"></strong><small id="facts"></small></div>
-                <button id="link" data-icon="link" title="Copy file link" hidden></button>
-                <a id="download" data-icon="download" title="Download original" download hidden>Download</a>
-                <button id="close" data-icon="x" title="Return to tour"></button>
+                <button id="link" data-icon="link" title="Скопировать ссылку на файл" hidden></button>
+                <a id="download" data-icon="download" title="Скачать оригинал" download hidden>Скачать</a>
+                <button id="close" data-icon="x" title="Вернуться в тур"></button>
             </div>
+            <button id="grid" type="button" aria-pressed="true" title="Скрыть метровую сетку" hidden>Сетка 1 м</button>
             <div id="pages" hidden>
-                <button id="backpage" data-icon="left" title="Previous page"></button>
+                <button id="backpage" data-icon="left" title="Предыдущая страница"></button>
                 <span id="paging" aria-live="polite"></span>
-                <button id="forepage" data-icon="right" title="Next page"></button>
+                <button id="forepage" data-icon="right" title="Следующая страница"></button>
             </div>
             <div id="controls" hidden>
                 <div id="dock">
-                    <button id="minus" title="Zoom out">−</button>
-                    <button id="level" title="Reset zoom">100%</button>
-                    <button id="plus" title="Zoom in">+</button>
-                    <button id="fit" data-icon="reset" title="Reset view"></button>
+                    <button id="minus" title="Уменьшить" aria-label="Уменьшить">−</button>
+                    <button id="level" title="Сбросить масштаб">100%</button>
+                    <button id="plus" title="Увеличить" aria-label="Увеличить">+</button>
+                    <button id="fit" data-icon="reset" title="Исходный ракурс"></button>
                 </div>
-                <button id="enlarge" data-icon="full" title="Expand preview" aria-pressed="false"></button>
+                <button id="enlarge" data-icon="full" title="Развернуть просмотр" aria-pressed="false"></button>
             </div>
         </section>
     </main>
