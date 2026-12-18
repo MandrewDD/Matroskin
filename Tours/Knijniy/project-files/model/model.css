@@ -8,7 +8,7 @@
     container-type: size;
 }
 #view[data-kind=model] :is(#tools, #measurement) { color: inherit; text-shadow: var(--text-shadow) }
-#view[data-kind=model] :is(.ico, #measurement svg > *) { filter: drop-shadow(0 0 1.5px #fffd) }
+#view[data-kind=model] :is(.ico, #measurement svg > *) { filter: var(--icon-filter, drop-shadow(0 0 1.5px #fffd)) }
 #view[data-kind=model] :is(button, a):focus-visible,
 #view[data-kind=model] #tools button:is(:hover, [aria-pressed=true], [aria-expanded=true], [data-active]) {
     color: var(--blue);
@@ -27,25 +27,13 @@
 #camera-controls { display: flex; align-items: center; margin-inline: auto .5rem; gap: .75rem; font-size: .93rem }
 #camera-controls button { white-space: nowrap; touch-action: manipulation; -webkit-touch-callout: none }
 #camera-controls button:hover { opacity: 1; color: var(--blue) }
-#camera-controls #mode { gap: .55rem; margin-right: 1.05rem }
-#mode i {
-    display: flex; align-items: center; width: 1.75rem; height: .94rem;
-    padding: 2px; background: rgb(125 125 125 / 58%);
-}
-#mode i::before {
-    content: ""; height: calc(.94rem - 4px); width: calc(.94rem - 4px);
-    background: white;
-}
-#mode[aria-checked=true] i { background: var(--blue) }
-#mode[aria-checked=true] i::before { transform: translateX(.81rem) }
-#mode[aria-checked=true] span:first-child, #mode[aria-checked=false] span:last-child { color: #6b6b6b }
+#mode { display: flex; gap: .15rem; margin-right: 1.05rem }
+#mode button { min-height: 1.9rem; padding: 0 .55rem }
+#mode button[aria-pressed=true] { outline: 1px solid currentColor; outline-offset: -1px }
 #presets { display: flex; align-items: center; gap: .45rem }
 #presets button { width: 4.55rem }
 #presets button[aria-pressed=true] { color: var(--blue) }
 #camera-controls #reset .ico { width: 1.16rem; height: 1.16rem; stroke-width: 1.8 }
-@media (prefers-reduced-motion: no-preference) {
-    #mode i::before { transition: transform .14s ease-out }
-}
 #view[data-kind=model] .ico { stroke-linejoin: miter; stroke-linecap: butt }
 #section-tool { position: relative }
 #section-panel, #photo-panel {
@@ -135,7 +123,53 @@
 #frame {
     top: 50%; left: 50%;
     transform: translate(-50%,-50%);
-    box-shadow: 0 0 0 110vmax rgb(27 31 35 / 11%);
+    box-shadow: 0 0 0 110vmax rgb(0 0 0 / 72%);
+    user-select: none;
+}
+#frame::before, #frame::after {
+    position: absolute;
+    color: #242424;
+    font-size: .8rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-shadow: 0 0 3px white, 0 0 5px white;
+}
+#frame::before {
+    content: attr(data-width) " пкс";
+    left: 50%; bottom: 18px;
+    transform: translate(-50%, 50%);
+}
+#frame::after {
+    content: attr(data-height) " пкс";
+    top: 50%; left: 18px;
+    transform: translate(-50%, -50%) rotate(-90deg);
+}
+#view.drawing #frame::before, #view.drawing #frame::after { content: none }
+#frame[data-below]::before { bottom: -18px }
+#frame[data-left]::after { left: -18px }
+#frame[data-below]::before, #frame[data-left]::after {
+    color: white;
+    text-shadow: 0 1px 3px #0009;
+}
+#view:has(#frame[data-header]:not([hidden])) #actions::before { display: none }
+#view:has(#frame[data-header]:not([hidden])) #actions,
+#view:has(#frame[data-tools]:not([hidden])) #tools,
+#view:has(#frame[data-controls]:not([hidden])) #controls {
+    color: white;
+    --icon-filter: none;
+    --blue: #a7d6ff;
+    --secondary: #ddd;
+    --text-shadow: 0 1px 3px #0008;
+    text-shadow: var(--text-shadow);
+}
+#view:has(#frame:not([hidden])) :is(#photo-panel, #section-panel) {
+    --blue: #185580;
+    text-shadow: none;
+    backdrop-filter: blur(6px) contrast(.3) brightness(1.7);
+}
+@container (max-width: 520px) {
+    #frame:not([data-below])::before { bottom: max(18px, 62px - (100cqh - 100%) / 2) }
 }
 #canvasArea.checkerboard {
     background: repeating-conic-gradient(#efefef 0 25%, #fff 0 50%) 0 0 / 20px 20px;
@@ -197,7 +231,7 @@
 #view.drawing :is(#mode, #model-grid, #section-panel .paint) { display:none !important }
 #view.drawing #facts { display: none }
 #drawing-title {
-    display:block; color:#60656a; font-size:.91rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    display:block; color:var(--secondary); font-size:.91rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .drawing-paint {
     display:flex; align-items:center; justify-content:space-between;

@@ -1,9 +1,9 @@
-import { sourceURL } from "./catalog.js";
-import { openModel, openPDF } from "./media.js";
-import { openDXF } from "./dxf.js";
-import { openTable } from "./table.js";
-import { setupZoom } from "./zoom.js";
-import { setupRuler } from "./ruler.js";
+import { kind, sourceURL, showOriginal } from "./catalog.js?v=6ed21fe57cb3714b";
+import { setupZoom } from "./zoom.js?v=6ed21fe57cb3714b";
+import { setupRuler } from "./ruler.js?v=6ed21fe57cb3714b";
+
+// Unversioned files.js from earlier tours still imports both names.
+export { kind };
 
 const get = id => document.getElementById(id);
 const content = get("content");
@@ -11,6 +11,7 @@ const notice = get("notice");
 const zoom = setupZoom(content, get("level"));
 let current;
 let controls;
+let legacySelection = 0;
 const gridButton = get("grid");
 const ruler = setupRuler(content);
 
@@ -20,15 +21,6 @@ gridButton.onclick = () => {
     gridButton.title = visible ? "Скрыть метровую сетку" : "Показать метровую сетку";
     current?.setGridVisible?.(visible);
 };
-
-export function kind(path) {
-    const extension = path.split(".").pop().toLowerCase();
-    if (/^(jpe?g|png|gif|webp|avif|bmp|svg)$/.test(extension)) return "image";
-    if (/^(xlsx?|ods|csv|tsv)$/.test(extension)) return "table";
-    if (extension === "glb") return "model";
-    if (extension === "dxf" || extension === "pdf") return extension;
-    return "download";
-}
 
 function showPages(page, count) {
     zoom.reset();
@@ -63,7 +55,13 @@ function showImage(url, file, fail) {
     };
 }
 
-export function preview(file) {
+export async function preview(file, active) {
+    // Older cached entry scripts also delegate the original link to this module.
+    if (!active) {
+        const request = ++legacySelection;
+        active = () => legacySelection === request;
+        showOriginal(file);
+    }
     ruler.bind(null);
     current?.destroy();
     current = null;
@@ -73,26 +71,17 @@ export function preview(file) {
     get("controls").hidden = !file;
     gridButton.hidden = true;
     get("pages").hidden = get("dock").hidden = true;
-    get("link").hidden = get("download").hidden = !file;
-    get("filename").textContent = file?.name ?? "";
-    get("facts").textContent = "";
     get("view").dataset.kind = "";
-    notice.textContent = "";
     if (!file) return;
 
     const type = kind(file.preview);
     const url = sourceURL(file.preview);
-    const download = get("download");
-    download.href = sourceURL(file.path);
-    download.download = file.name;
-    get("view").dataset.kind = type;
     get("facts").textContent = file.preview === file.path
         ? (type === "dxf" ? "Чертёж 2D" : "")
         : "Предпросмотр · " + file.preview.split("/").pop();
-    get("dock").hidden = ["table","download","model"].includes(type);
-    notice.textContent = "Загрузка…";
 
     function unavailable() {
+        if (!active()) return;
         ruler.bind(null);
         controls = null;
         gridButton.hidden = true;
@@ -101,33 +90,38 @@ export function preview(file) {
         notice.textContent = "Предпросмотр недоступен. Скачайте файл, чтобы его открыть.";
     }
 
-    controls = zoom;
-    if (type === "image") current = showImage(url, file, unavailable);
-    else if (type === "model") {
-        controls = null;
-        let viewer;
-        let cancelled = false;
-        current = { destroy() {
-            cancelled = true;
-            viewer?.destroy();
-        }};
-        import("./model/model-tools.js").then(({setupModelTools}) => {
-            if (cancelled) return;
-            viewer = openModel(content, url, unavailable, (model, lighting) =>
-                setupModelTools(model, lighting, viewer, ruler));
-        }).catch(error => {
-            console.error(error);
-            if (!cancelled) unavailable();
-        });
-    } else if (type === "pdf") current = openPDF(content, url, unavailable, showPages);
-    else if (type === "dxf") {
+    if (type === "image") {
+        current = showImage(url, file, unavailable);
+    } else if (type === "model") {
+        const [{ openModel }, { setupModelTools }] = await Promise.all([
+            import("./media.js?v=6ed21fe57cb3714b"), import("./model/model-tools.js?v=6ed21fe57cb3714b"),
+        ]);
+        if (!active()) return;
+        const viewer = openModel(content, url, unavailable, (model, lighting) =>
+            setupModelTools(model, lighting, viewer, ruler));
+        current = viewer;
+    } else if (type === "pdf") {
+        const { openPDF } = await import("./media.js?v=6ed21fe57cb3714b");
+        if (!active()) return;
+        current = openPDF(content, url, unavailable, showPages);
+    } else if (type === "dxf") {
+        const { openDXF } = await import("./dxf.js?v=6ed21fe57cb3714b");
+        if (!active()) return;
         current = openDXF(content, url, unavailable, adapter => {
             ruler.bind(() => adapter);
             gridButton.hidden = false;
             current.setGridVisible(gridButton.getAttribute("aria-pressed") === "true");
         });
-    } else if (type === "table") current = openTable(content, url, unavailable);
-    else unavailable();
+    } else if (type === "table") {
+        const { openTable } = await import("./table.js?v=6ed21fe57cb3714b");
+        if (!active()) return;
+        current = openTable(content, url, unavailable);
+    } else return unavailable();
+    get("view").dataset.kind = type;
+    if (["image", "pdf", "dxf"].includes(type)) {
+        controls = zoom;
+        get("dock").hidden = false;
+    }
 }
 
 get("minus").onclick = () => controls?.zoom(1 / 1.25);

@@ -30,7 +30,7 @@ function requireTour(condition, message) {
 }
 
 function mediaUrl(path, base) {
-    const invalidPath = "An image path must point to a file inside the tour folder.";
+    const invalidPath = "Изображение должно находиться в папке тура.";
     requireTour(typeof path === "string" && path && !/^[\s/\\]|[:\\?#]/.test(path), invalidPath);
     const url = new URL(path, base);
     requireTour(url.origin === base.origin && url.pathname.startsWith(base.pathname), invalidPath);
@@ -48,7 +48,7 @@ function previewUrl(path, base) {
 async function decodePanorama(url, signal) {
     const response = await fetch(url, { signal });
     if (!response.ok) {
-        throw new Error(`Panorama request failed with HTTP ${response.status}.`);
+        throw new Error(`Не удалось загрузить панораму (HTTP ${response.status}).`);
     }
     const image = new Image();
     image.src = URL.createObjectURL(await response.blob());
@@ -75,12 +75,12 @@ function replacePanoramaTexture(viewer, image, preview) {
     const canvas = viewer.getRenderer().getCanvas();
     const gl = canvas.getContext("experimental-webgl");
     if (!gl || gl.isContextLost()) {
-        throw new Error("The viewer's WebGL context is unavailable.");
+        throw new Error("Контекст WebGL недоступен.");
     }
     const maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     // Pannellum splits a wide texture into at most two parts.
     if (Math.max(image.width / 2, image.height) > maxTextureSize) {
-        throw new Error("The full panorama exceeds this device's WebGL texture size.");
+        throw new Error("Разрешение панорамы превышает допустимый размер текстуры WebGL на этом устройстве.");
     }
     try {
         renderPanorama(viewer, image);
@@ -94,34 +94,42 @@ function replacePanoramaTexture(viewer, image, preview) {
 function readScenes(tour, base) {
     requireTour(
         tour?.generator === "smart-tour" && tour.version === 1,
-        "This tour format is unsupported. Export the tour again from Smart Tour.",
+        "Этот формат тура не поддерживается. Экспортируйте тур заново из Smart Tour.",
     );
     requireTour(
         typeof tour.title === "string" && Array.isArray(tour.scenes),
-        "The tour is incomplete. Export it again from Smart Tour.",
+        "В туре не хватает данных. Экспортируйте его заново из Smart Tour.",
     );
     const scenes = new Map();
     for (const scene of tour.scenes) {
         requireTour(
             typeof scene?.id === "string" && scene.id && !scenes.has(scene.id) &&
                 typeof scene.title === "string" && Array.isArray(scene.hotspots),
-            "The tour contains an invalid or duplicate scene. Export it again from Smart Tour.",
+            "В туре есть ошибка или дубликат панорамы. Экспортируйте его заново из Smart Tour.",
         );
         const image = mediaUrl(scene.image, base);
         const preview = previewUrl(scene.preview, base);
         scenes.set(scene.id, { ...scene, image, preview: preview === image ? undefined : preview });
     }
-    requireTour(scenes.has(tour.start), "The starting scene is missing from this tour.");
+    requireTour(scenes.has(tour.start), "В туре нет начальной панорамы.");
     for (const scene of scenes.values()) {
         for (const hotspot of scene.hotspots) {
             requireTour(
                 scenes.has(hotspot?.target) &&
                     Number.isFinite(hotspot.yaw) && Number.isFinite(hotspot.pitch),
-                "The tour contains a hotspot with a missing scene or invalid angle.",
+                "У одной из точек перехода отсутствует целевая панорама или неверно задан угол.",
             );
         }
     }
     return scenes;
+}
+
+const pluralRules = new Intl.PluralRules("ru");
+
+function panoramaCount(count) {
+    const form = pluralRules.select(count);
+    const word = form === "one" ? "панорама" : form === "few" ? "панорамы" : "панорам";
+    return `${count} ${word}`;
 }
 
 function createMap(data, base, scenes, openScene, chooseScene) {
@@ -158,7 +166,7 @@ function createMap(data, base, scenes, openScene, chooseScene) {
     for (const { x, y, targets } of positions.values()) {
         const [id] = targets;
         const count = targets.length;
-        const name = count === 1 ? scenes.get(id).title : `${count} destinations`;
+        const name = count === 1 ? scenes.get(id).title : panoramaCount(count);
         const button = document.createElement("button");
         button.type = "button";
         button.className = "map-point";
@@ -167,10 +175,10 @@ function createMap(data, base, scenes, openScene, chooseScene) {
         button.style.top = `${y * 100}%`;
         if (count === 1) {
             button.dataset.sceneId = id;
-            button.setAttribute("aria-label", `Open ${name}`);
+            button.setAttribute("aria-label", `Открыть «${name}»`);
             button.addEventListener("click", () => openScene(id));
         } else {
-            button.setAttribute("aria-label", `Choose from ${name}`);
+            button.setAttribute("aria-label", `Выбрать переход (${name})`);
             button.setAttribute("aria-haspopup", "dialog");
             button.addEventListener("click", () => chooseScene(targets));
         }
@@ -182,9 +190,9 @@ function createMap(data, base, scenes, openScene, chooseScene) {
 
     toggleMap.addEventListener("click", () => {
         const showMap = mapPanel.hidden;
-        const label = showMap ? "Hide map" : "Show map";
+        const label = showMap ? "Скрыть карту" : "Показать карту";
         mapPanel.hidden = !showMap;
-        toggleMap.textContent = showMap ? "" : "M";
+        toggleMap.textContent = showMap ? "" : "К";
         toggleMap.setAttribute("aria-expanded", String(showMap));
         toggleMap.setAttribute("aria-label", label);
         toggleMap.title = label;
@@ -266,6 +274,38 @@ function createMarker(container, { name, label, count, scale, open, highlight })
     container.append(button);
 }
 
+async function enableProjectFiles(tour, viewer) {
+    const { readIndex } = await import("./project-files/catalog.js?v=6ed21fe57cb3714b");
+    const files = await readIndex(tour.projectFiles ?? []);
+    if (!files.length) return;
+
+    const button = document.getElementById("project-files-button");
+    const dialog = document.getElementById("project-dialog");
+    const fallback = dialog.querySelector("form");
+    dialog.addEventListener("click", event => {
+        // The iframe fills the dialog. Only its backdrop targets the dialog itself.
+        if (event.target === dialog) dialog.close();
+    });
+    button.hidden = false;
+    button.addEventListener("click", () => {
+        viewer.stopMovement();
+        if (viewer.isOrientationActive()) viewer.stopOrientation();
+
+        const frame = document.createElement("iframe");
+        frame.title = button.textContent;
+        // The embedded browser shares this exact index, even during a Pages update.
+        frame.projectFiles = files;
+        frame.src = "project-files/index.html?v=6ed21fe57cb3714b";
+        fallback.hidden = false;
+        dialog.append(frame);
+        dialog.addEventListener("close", () => {
+            frame.remove();
+            button.focus({ preventScroll: true });
+        }, { once: true });
+        dialog.showModal();
+    });
+}
+
 function createViewer(tour, scenes, base) {
     const options = Object.create(null);
     let activeScene;
@@ -301,7 +341,7 @@ function createViewer(tour, scenes, base) {
             if (signal.aborted) {
                 return;
             }
-            console.warn("Could not load the panorama preview.", error);
+            console.warn("Не удалось загрузить миниатюру панорамы.", error);
             cancelQualityRequest();
             viewer.loadScene(id);
             return;
@@ -321,8 +361,8 @@ function createViewer(tour, scenes, base) {
             replacePanoramaTexture(viewer, image, request.preview);
         } catch (error) {
             if (!signal.aborted) {
-                console.warn("Could not improve panorama quality.", error);
-                showStatus("The full-quality panorama is unavailable.");
+                console.warn("Не удалось загрузить оригинал панорамы.", error);
+                showStatus("Панорама в полном разрешении недоступна.");
             }
         } finally {
             if (image) {
@@ -369,7 +409,7 @@ function createViewer(tour, scenes, base) {
         const hotSpots = [];
         for (const { yaw, pitch, targets, nearestDistance } of groupHotspots(scene.hotspots)) {
             const count = targets.length;
-            const name = count === 1 ? scenes.get(targets[0]).title : `${count} destinations`;
+            const name = count === 1 ? scenes.get(targets[0]).title : panoramaCount(count);
             hotSpots.push({
                 yaw,
                 pitch,
@@ -377,7 +417,7 @@ function createViewer(tour, scenes, base) {
                 createTooltipFunc: createMarker,
                 createTooltipArgs: {
                     name,
-                    label: count === 1 ? `Go to ${name}` : `Choose from ${name}`,
+                    label: count === 1 ? `Перейти к панораме «${name}»` : `Выбрать переход (${name})`,
                     count,
                     scale: markerScale(nearestDistance),
                     open: count === 1 ? () => openScene(targets[0]) : () => chooseScene(targets),
@@ -407,7 +447,16 @@ function createViewer(tour, scenes, base) {
         },
         escapeHTML: true,
         strings: {
-            fileAccessError: "Could not load the panorama image. Check that the exported image is available.",
+            loadButtonLabel: "Загрузить панораму",
+            loadingLabel: "Загрузка…",
+            bylineLabel: "Автор — %s",
+            noPanoramaError: "Не задан файл панорамы.",
+            fileAccessError: "Не удалось загрузить панораму. Проверьте доступность файла.",
+            malformedURLError: "Неверный адрес панорамы.",
+            iOS8WebGLError: "Для просмотра на iOS 8 нужна панорама в формате прогрессивного JPEG.",
+            genericWebGLError: "Для просмотра панорамы нужен браузер с поддержкой WebGL.",
+            textureSizeError: "Ширина панорамы — %s пикс. Устройство поддерживает до %s пикс.",
+            unknownError: "Не удалось показать панораму. Обновите страницу.",
         },
         scenes: options,
     });
@@ -417,7 +466,7 @@ function createViewer(tour, scenes, base) {
         syncHighlights();
         controls.hidden = true;
         returnScene.hidden = true;
-        showStatus(`Loading ${scenes.get(id).title}…`);
+        showStatus(`Загрузка панорамы «${scenes.get(id).title}»…`);
     });
     viewer.on("load", () => {
         points.get(activeScene)?.removeAttribute("aria-current");
@@ -479,11 +528,11 @@ function createViewer(tour, scenes, base) {
                     await tourSurface.requestFullscreen();
                 }
             } catch (error) {
-                console.warn("Could not change fullscreen mode.", error);
+                console.warn("Не удалось переключить полноэкранный режим.", error);
             }
         });
         document.addEventListener("fullscreenchange", () => {
-            const label = document.fullscreenElement === tourSurface ? "Exit fullscreen" : "Enter fullscreen";
+            const label = document.fullscreenElement === tourSurface ? "Выйти из полноэкранного режима" : "На весь экран";
             fullscreen.setAttribute("aria-label", label);
             fullscreen.title = label;
             viewer.resize();
@@ -492,15 +541,18 @@ function createViewer(tour, scenes, base) {
 
     // Load after subscribing so every scene load uses the same status handlers.
     void loadScene(tour.start);
+    enableProjectFiles(tour, viewer).catch(error => {
+        console.warn("Не удалось загрузить список файлов проекта.", error);
+    });
 }
 
 async function openTour() {
     if (window.location.protocol === "file:") {
-        showStatus("Open this tour through an HTTP web server. Serve this folder and open its index.html in your browser.");
+        showStatus("Запустите локальный веб-сервер в папке тура и откройте index.html через HTTP.");
         return;
     }
     if (!window.pannellum) {
-        showStatus("The panorama viewer failed to load. Check that all exported files are available.");
+        showStatus("Не удалось загрузить плеер. Проверьте, все ли файлы тура доступны.");
         return;
     }
 
@@ -513,8 +565,8 @@ async function openTour() {
         }
         tour = await response.json();
     } catch (error) {
-        console.warn("Could not read the tour definition.", error);
-        showStatus("Could not read tour.json. Check that the exported file is available and valid.");
+        console.warn("Не удалось прочитать данные тура.", error);
+        showStatus("Не удалось прочитать tour.json. Проверьте доступность и содержимое файла.");
         return;
     }
 
@@ -529,13 +581,13 @@ async function openTour() {
     catalogLink.textContent = tour.title;
     if (tour.catalog === "../../index.html") {
         catalogLink.href = tour.catalog;
-        catalogLink.title = "Back to tour catalog";
+        catalogLink.title = "Вернуться в каталог туров";
     }
     document.title = tour.title;
     createViewer(tour, scenes, base);
 }
 
 openTour().catch((error) => {
-    console.error("Could not open the tour.", error);
-    showStatus("Could not open the tour. Reload the page to try again.");
+    console.error("Не удалось открыть тур.", error);
+    showStatus("Не удалось открыть тур. Обновите страницу.");
 });

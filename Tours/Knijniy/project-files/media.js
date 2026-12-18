@@ -357,7 +357,7 @@ export function openModel(container, url, fail, onReady) {
     async function load() {
         requireWebGL();
         const [three, file] = await Promise.all([
-            import("./lib/model-viewer/model-viewer.min.js"),
+            import("./lib/model-viewer/model-viewer.min.js?v=6ed21fe57cb3714b"),
             readModel(url, signal),
         ]);
         if (signal.aborted) return;
@@ -487,9 +487,9 @@ export function openPDF(container, url, fail, setPages) {
     }
 
     async function load() {
-        const pdfjs = await import("./lib/pdfjs/pdf.min.js");
+        const pdfjs = await import("./lib/pdfjs/pdf.min.js?v=6ed21fe57cb3714b");
         if (disposed) return;
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL("./lib/pdfjs/pdf.worker.min.js", import.meta.url).href;
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL("./lib/pdfjs/pdf.worker.min.js?v=6ed21fe57cb3714b", import.meta.url).href;
         loading = pdfjs.getDocument({
             url: localSource(url),
             isEvalSupported: false,

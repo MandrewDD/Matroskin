@@ -1,5 +1,4 @@
-import { readIndex, encodePath, fileBrowser } from "./catalog.js";
-import { preview, kind } from "./preview.js";
+import { readIndex, encodePath, fileBrowser, kind, showOriginal } from "./catalog.js?v=6ed21fe57cb3714b";
 
 const paths = {
     "sort": "M4 5h11 M4 10h8 M4 15h5 M18 6v14m-4-4 4 4 4-4",
@@ -36,6 +35,8 @@ const frame = window.frameElement;
 const dialog = frame?.closest("#project-dialog");
 let directory = "";
 let selected;
+let preview;
+let selection = 0;
 let order = 1;
 let results = [];
 let messageTimeout;
@@ -63,9 +64,29 @@ async function share(path) {
     }
 }
 
+async function showFile(file) {
+    const request = ++selection;
+    showOriginal(file);
+    if (!file && !preview) return;
+
+    // Keep originals and navigation usable even if an optional viewer fails to load.
+    const active = () => selection === request;
+    try {
+        preview ??= (await import("./preview.js?v=6ed21fe57cb3714b")).preview;
+        if (active()) await preview(file, active);
+    } catch (error) {
+        console.warn("Could not open file preview.", error);
+        if (active() && file) {
+            get("notice").textContent = "Предпросмотр недоступен. Скачайте файл, чтобы его открыть.";
+        }
+    }
+}
+
 function select(file, explicit) {
-    if (selected !== file) preview(file);
-    selected = file;
+    if (selected !== file) {
+        selected = file;
+        showFile(file);
+    }
     panel.classList.toggle("compact", Boolean(file && explicit));
     if (!dialog) history.replaceState(null, "", linkTo(explicit && file ? file.path : directory));
     for (const row of rows.querySelectorAll(".file")) {
@@ -243,5 +264,7 @@ async function start() {
 
 start().catch(error => {
     console.warn("Could not load Project Files.", error);
-    rows.textContent = "Не удалось загрузить список файлов. Проверьте публикацию тура и обновите страницу.";
+    const status = rows.querySelector("#startup p");
+    if (status) status.textContent = "Не удалось загрузить список файлов.";
+    else notify("Не удалось открыть папку. Обновите страницу.");
 });

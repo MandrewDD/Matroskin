@@ -1,0 +1,20 @@
+@node-projects/acad-ts 3.10.0
+Copyright (c) 2026 Jochen Kühner
+Copyright (c) 2021 Albert Domenech
+https://github.com/node-projects/acad-ts
+TypeScript port of ACadSharp, https://github.com/DomCR/ACadSharp
+MIT License, reproduced in LICENSE
+
+Source distribution
+https://registry.npmjs.org/@node-projects/acad-ts/-/acad-ts-3.10.0.tgz
+Verified npm integrity
+sha512-7z3z6GwfGneXXckxbOGKXdAkJSwskLEwJ5jehIO9Iea1eOGiS3cuYCpTujUlcQ/m/C9cn+FLio8Ss5BZ09fZgw==
+
+The upstream ES module dist/index-min.js is distributed unchanged as acad-ts.js.
+SHA-256
+69d6f4eb12adb740007bf986bc320ae50fc46eec2f993258f173da0e3fdb55c9
+
+The Smart Tour adapter in ../../model/dwg.js uses the library to write DWG drawings.
+It supplies model-space settings and a valid spline type. For R2004 files,
+it populates the standard class table and includes the page map in the
+section count before the header checksums are generated.

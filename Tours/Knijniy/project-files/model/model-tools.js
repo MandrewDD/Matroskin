@@ -1,7 +1,7 @@
-import { createModelSnap } from "../model-snap.js";
-import { setupProjection, prepareSection } from "./model-section.js";
-import { setupPhoto } from "./photo.js";
-import { setupDrawing } from "./drawing-preview.js";
+import { createModelSnap } from "../model-snap.js?v=6ed21fe57cb3714b";
+import { setupProjection, prepareSection } from "./model-section.js?v=6ed21fe57cb3714b";
+import { setupPhoto } from "./photo.js?v=6ed21fe57cb3714b";
+import { setupDrawing } from "./drawing-preview.js?v=6ed21fe57cb3714b";
 
 const id = key => document.getElementById(key);
 

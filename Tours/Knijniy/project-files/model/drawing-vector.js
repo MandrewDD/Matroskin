@@ -1,4 +1,4 @@
-import { DrawingBounds, sectionFill, sectionRGB } from "./drawing-dxf.js";
+import { DrawingBounds, sectionFill, sectionRGB } from "./drawing-dxf.js?v=6ed21fe57cb3714b";
 
 const encoder = new TextEncoder();
 

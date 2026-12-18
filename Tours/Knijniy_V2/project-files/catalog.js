@@ -9,7 +9,9 @@ export async function readIndex(snapshot) {
     // Pages array supersedes the export, including when that array is empty.
     let paths = snapshot;
     try {
-        const response = await fetch(new URL("pages.json", import.meta.url), { cache: "no-cache" });
+        const response = await fetch(new URL("pages.json", import.meta.url), {
+            cache: "no-cache", signal: AbortSignal.timeout?.(10000),
+        });
         if (response.ok) {
             const published = await response.json();
             if (Array.isArray(published)) paths = published;
@@ -18,7 +20,9 @@ export async function readIndex(snapshot) {
         // Non-Jekyll host or offline copy.
     }
     if (paths === undefined) {
-        const response = await fetch(new URL("../tour.json", import.meta.url));
+        const response = await fetch(new URL("../tour.json", import.meta.url), {
+            signal: AbortSignal.timeout?.(10000),
+        });
         if (!response.ok) throw new Error("Missing tour index.");
         paths = (await response.json()).projectFiles;
     }
@@ -34,6 +38,27 @@ export function sourceURL(path) {
     return new URL("../ProjectFiles/" + encodePath(path), import.meta.url).href;
 }
 
+export function showOriginal(file) {
+    const download = document.getElementById("download");
+    document.getElementById("link").hidden = download.hidden = !file;
+    document.getElementById("filename").textContent = file?.name ?? "";
+    document.getElementById("facts").textContent = "";
+    document.getElementById("notice").textContent = file ? "Загрузка…" : "";
+    if (file) {
+        download.href = sourceURL(file.path);
+        download.download = file.name;
+    }
+}
+
+export function kind(path) {
+    const extension = path.split(".").pop().toLowerCase();
+    if (/^(jpe?g|png|gif|webp|avif|bmp|svg)$/.test(extension)) return "image";
+    if (/^(xlsx?|ods|csv|tsv)$/.test(extension)) return "table";
+    if (extension === "glb") return "model";
+    if (extension === "dxf" || extension === "pdf") return extension;
+    return "download";
+}
+
 export function fileBrowser(paths) {
     const previews = new Map();
     for (const path of paths) {
@@ -45,9 +70,8 @@ export function fileBrowser(paths) {
     const hidden = new Set();
     for (const path of paths) {
         const name = path.split("/").pop();
-        const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
         const companion = previews.get(path.replace(/\.[^./]+$/, ""));
-        const preview = companion && !/^(png|jpe?g|webp|gif|avif|bmp|svg|pdf|glb|xlsx?|ods|csv|tsv)$/.test(ext)
+        const preview = companion && (!name.includes(".") || ["download", "dxf"].includes(kind(path)))
             ? companion : path;
         if (preview !== path) hidden.add(preview);
         files.set(path, { name, path, preview });

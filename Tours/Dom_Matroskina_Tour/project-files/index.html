@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-yhlpZVZMy2vXExwTGihUWVSrOxyhMuvj+Ygg7pyBWek='; connect-src 'self' blob: data:; img-src 'self' blob: data:; worker-src 'self'; base-uri 'none'">
+    <title>Файлы проекта</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="files.css?v=6ed21fe57cb3714b">
+    <link rel="stylesheet" href="table.css?v=6ed21fe57cb3714b">
+    <link rel="stylesheet" href="model/model.css?v=6ed21fe57cb3714b">
+    <script type="module" src="files.js?v=6ed21fe57cb3714b"></script>
+</head>
+<body>
+    <main id="panel">
+        <aside id="tree">
+            <header id="project">
+                <button id="up" data-icon="left" title="На уровень выше" hidden></button>
+                <h1 id="crumb">Файлы проекта</h1>
+                <button id="sort" title="Обратный порядок" data-icon="sort" aria-pressed="false"></button>
+                <button id="search" data-icon="search" title="Найти файл" aria-expanded="false"></button>
+                <button class="mobileClose" data-icon="x" title="Вернуться в тур"></button>
+            </header>
+            <label id="find" hidden>
+                <input id="query" type="search" autocomplete="off" placeholder="Поиск по проекту" aria-label="Поиск по проекту">
+            </label>
+            <nav id="rows" aria-label="Папки и файлы">
+                <form id="startup">
+                    <p class="empty" role="status">Загрузка списка файлов…</p>
+                    <button type="submit">Повторить загрузку</button>
+                </form>
+            </nav>
+            <footer><button id="share" data-icon="link">Ссылка на папку</button></footer>
+        </aside>
+        <section id="view" aria-label="Предпросмотр">
+            <div id="canvasArea">
+                <div id="content"></div>
+                <p id="notice" role="status"></p>
+                <canvas id="model-grid" aria-hidden="true" hidden></canvas>
+                <div id="frame" aria-hidden="true" hidden></div>
+                <div id="measurement" hidden>
+                    <svg aria-hidden="true">
+                        <path id="projection"></path>
+                        <path id="segment"></path>
+                        <circle id="start" r="3.5"></circle>
+                        <circle id="end" r="3.5"></circle>
+                        <path id="snap"></path>
+                    </svg>
+                    <span id="snap-name"></span>
+                    <output id="distance"></output>
+                    <span id="pick-hint">Укажите первую точку</span>
+                </div>
+            </div>
+            <div id="actions">
+                <button id="sidebar" data-icon="left" title="Вернуться к файлам"></button>
+                <div id="fileTop"><strong id="filename"></strong><small id="facts"></small><small id="drawing-title" hidden></small></div>
+                <button id="link" data-icon="link" title="Скопировать ссылку на файл" hidden></button>
+                <a id="download" data-icon="download" title="Скачать оригинал" download hidden>Скачать</a>
+                <button id="close" data-icon="x" title="Вернуться в тур"></button>
+            </div>
+            <div id="tools">
+                <button id="grid" type="button" aria-pressed="true" aria-label="Сетка 1 м" title="Скрыть метровую сетку" hidden><span>Сетка 1 м</span></button>
+                <button id="ruler" type="button" aria-pressed="false" aria-label="Линейка" title="Линейка. Выберите две точки. Shift — размер по оси" hidden>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 16 16 2l6 6L8 22Z M5 13l2 2m1-5 3 3m0-6 2 2m1-5 3 3"></path>
+                    </svg>
+                    <span>Линейка</span>
+                </button>
+            </div>
+            <output id="drawing-message" role="status" hidden></output>
+            <div id="pages" hidden>
+                <button id="backpage" data-icon="left" title="Предыдущая страница"></button>
+                <span id="paging" aria-live="polite"></span>
+                <button id="forepage" data-icon="right" title="Следующая страница"></button>
+            </div>
+            <div id="controls" hidden>
+                <div id="dock">
+                    <button id="minus" title="Уменьшить" aria-label="Уменьшить">−</button>
+                    <button id="level" title="Сбросить масштаб">100%</button>
+                    <button id="plus" title="Увеличить" aria-label="Увеличить">+</button>
+                </div>
+                <button id="enlarge" data-icon="full" title="Развернуть просмотр" aria-pressed="false"></button>
+            </div>
+        </section>
+    </main>
+    <template id="camera-template">
+            <div id="camera-controls" role="group" aria-label="Управление камерой">
+              <div id="mode" role="group" aria-label="Проекция">
+                <button type="button" aria-pressed="true">Перспектива</button>
+                <button type="button" aria-pressed="false">Орто</button>
+              </div>
+              <div id="presets" role="group" aria-label="Виды модели">
+                <button type="button">Сверху</button>
+                <button type="button">Спереди</button>
+                <button type="button">Слева</button>
+              </div>
+              <button id="reset" title="Исходный ракурс" aria-label="Исходный ракурс">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>
+              </button>
+              <button id="photo" type="button" aria-label="Снимок" title="Снимок" aria-expanded="false" aria-controls="photo-panel">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4.25 6.8h3.1l1.8-3.1h5.7l1.8 3.1h3.1A2.25 2.25 0 0 1 22 9.05v9.2a2.25 2.25 0 0 1-2.25 2.25H4.25A2.25 2.25 0 0 1 2 18.25v-9.2A2.25 2.25 0 0 1 4.25 6.8Z"/>
+                  <circle cx="12" cy="13" r="4.1"/>
+                </svg>
+              </button>
+            </div>
+            <section id="photo-panel" aria-label="Параметры снимка" hidden>
+              <div id="formats" role="tablist" aria-label="Формат снимка">
+                <button type="button" id="png-tab" role="tab" aria-selected="true" aria-controls="png-options">PNG</button>
+                <button type="button" id="dwg-tab" role="tab" aria-selected="false" aria-controls="dwg-options" tabindex="-1">DWG</button>
+              </div>
+              <form id="png-options" role="tabpanel" aria-labelledby="png-tab">
+                <label class="photo-row">Разрешение
+                  <select id="resolution" aria-label="Разрешение">
+                    <option value="3840">4K</option>
+                    <option value="2560">QHD</option>
+                    <option value="1920">Full HD</option>
+                    <option value="1280">HD</option>
+                    <option value="custom">Своё</option>
+                  </select>
+                </label>
+                <label class="photo-row">Ширина
+                  <input id="photo-width" type="number" inputmode="numeric" min="1" max="8192" required value="3840">
+                </label>
+                <label class="photo-row">Высота
+                  <input id="photo-height" type="number" inputmode="numeric" min="1" max="8192" required value="2160">
+                </label>
+                <label><input id="lighting" type="checkbox" checked>Освещение</label>
+                <label><input id="shadows" type="checkbox" checked>Тени</label>
+                <label title="Контактное затенение"><input id="ao" type="checkbox" checked>AO</label>
+                <label><input id="transparent" type="checkbox">Прозрачный фон</label>
+                <label hidden><input id="grid-visible" type="checkbox" checked>Сетка 1 м</label>
+                <output id="photo-error" role="status" hidden></output>
+                <div class="export-actions">
+                    <select id="image-format" aria-label="Формат изображения">
+                        <option value="png">PNG</option>
+                        <option value="jpeg">JPEG</option>
+                    </select>
+                    <button id="save-photo" type="submit">Сохранить</button>
+                </div>
+              </form>
+              <div id="dwg-options" role="tabpanel" aria-labelledby="dwg-tab" hidden>
+                <div class="drawing-paint">
+                  <label><input id="drawing-fill" type="checkbox" checked>Заливка среза</label>
+                  <input id="drawing-color" type="color" aria-label="Выбрать цвет разреза">
+                </div>
+                <label><input id="drawing-ink" type="checkbox" checked>Линии в цвет среза</label>
+                <div class="export-actions">
+                    <select id="drawing-format" aria-label="Формат чертежа">
+                        <option value="dwg">DWG</option>
+                        <option value="dxf">DXF</option>
+                        <option value="pdf">PDF</option>
+                        <option value="svg">SVG</option>
+                    </select>
+                    <button id="save-drawing" type="button" disabled>Скачать</button>
+                </div>
+              </div>
+            </section>
+    </template>
+    <template id="section-template">
+            <div id="section-tool">
+              <button id="cut" type="button" aria-controls="section-panel" aria-expanded="false">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 12 7l10 5-10 5ZM2 16l10 5 10-5M7 6l5-3 5 3"/></svg>
+                Срез
+              </button>
+              <section id="section-panel" aria-label="Параметры среза" hidden>
+                <div class="section-title">
+                  <h2>Срез</h2>
+                  <label><input id="show-cut" type="checkbox" checked>Отображать</label>
+                </div>
+                <div class="paint">
+                  <label><input id="fill" type="checkbox" checked>Цвет заливки</label>
+                  <input id="color" type="color" value="#484745" aria-label="Выбрать цвет заливки">
+                </div>
+                <div id="ranges"></div>
+              </section>
+            </div>
+    </template>
+    <output id="message" role="status" hidden></output>
+</body>
+</html>

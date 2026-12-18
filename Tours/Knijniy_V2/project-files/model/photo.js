@@ -1,7 +1,7 @@
-import { setupGrid } from "./grid.js";
-import { renderImage } from "./export-image.js";
-import { fileStem, saveFile } from "./save-file.js";
-import { frameSize } from "./drawing-frame.js";
+import { setupGrid } from "./grid.js?v=6ed21fe57cb3714b";
+import { renderImage } from "./export-image.js?v=6ed21fe57cb3714b";
+import { fileStem, saveFile } from "./save-file.js?v=6ed21fe57cb3714b";
+import { frameSize } from "./drawing-frame.js?v=6ed21fe57cb3714b";
 
 const get = id => document.getElementById(id);
 
@@ -89,9 +89,19 @@ export function setupPhoto(model, lighting, drawing) {
         const w = width.valueAsNumber, h = height.valueAsNumber;
         frame.hidden = panel.hidden || !width.validity.valid || !height.validity.valid;
         if (frame.hidden) return;
-        const [fw,fh] = frameSize(model.clientWidth,model.clientHeight,w,h);
+        const vw = model.clientWidth, vh = model.clientHeight;
+        const [fw, fh] = frameSize(vw, vh, w, h);
         frame.style.width = fw + "px";
         frame.style.height = fh + "px";
+        frame.dataset.width = w;
+        frame.dataset.height = h;
+        // Put each label in the shaded margin when it has room on that side.
+        const side = (vw - fw) / 2, margin = (vh - fh) / 2;
+        frame.toggleAttribute("data-below", margin >= (vw <= 520 ? 80 : 32));
+        frame.toggleAttribute("data-left", side >= 32);
+        frame.toggleAttribute("data-header", margin >= get("actions").offsetHeight + 8);
+        frame.toggleAttribute("data-tools", margin >= 52 || side >= get("tools").offsetWidth + 12);
+        frame.toggleAttribute("data-controls", margin >= 52 || side >= 52);
     }
     function select(isDrawing) {
         if (isDrawing === png.hidden) return;

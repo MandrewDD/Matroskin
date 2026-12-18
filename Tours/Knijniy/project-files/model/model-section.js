@@ -1,6 +1,6 @@
-import { axisRange } from "./ranges.js";
-import { buildCaps } from "./caps.js";
-import { createModelSnap } from "../model-snap.js";
+import { axisRange } from "./ranges.js?v=6ed21fe57cb3714b";
+import { buildCaps } from "./caps.js?v=6ed21fe57cb3714b";
+import { createModelSnap } from "../model-snap.js?v=6ed21fe57cb3714b";
 
 const get = id => document.getElementById(id);
 const negate = value => value == null ? null : -value;
@@ -9,6 +9,7 @@ export function setupProjection(model, lighting) {
     const { camera: orbit, three, scene, quad, signal } = lighting;
     const ortho = new three.OrthographicCamera();
     const mode = get("mode");
+    const buttons = mode.querySelectorAll("button");
     // model-viewer controls the perspective camera in either mode. Match
     // the scale of its target plane while zooming and orbiting in ortho.
     lighting.displayCamera = () => {
@@ -30,14 +31,22 @@ export function setupProjection(model, lighting) {
     };
 
     function setProjection(useOrtho) {
-        lighting.camera = useOrtho ? ortho : orbit;
+        const camera = useOrtho ? ortho : orbit;
+        if (lighting.camera === camera) return;
+        lighting.camera = camera;
         if (quad) quad.material.uniforms.inverseProjection.value = lighting.camera.projectionMatrixInverse;
-        mode.setAttribute("aria-checked", String(useOrtho));
+        buttons.forEach((button, index) => {
+            button.setAttribute("aria-pressed", String(index === Number(useOrtho)));
+        });
+        if (!buttons.length) mode.setAttribute("aria-checked", String(useOrtho));
         model.dispatchEvent(new Event("projection-change"));
         scene.queueRender();
     }
-    mode.setAttribute("aria-checked", "false");
-    mode.addEventListener("click", () => setProjection(lighting.camera === orbit), { signal });
+    buttons.forEach((button, index) => {
+        button.addEventListener("click", () => setProjection(index === 1), { signal });
+    });
+    // A cached manager page through 0.10.1 has a single switch in its template.
+    if (!buttons.length) mode.addEventListener("click", () => setProjection(lighting.camera === orbit), { signal });
     return setProjection;
 }
 

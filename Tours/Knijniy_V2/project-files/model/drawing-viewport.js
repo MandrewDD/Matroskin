@@ -1,5 +1,5 @@
-import { sectionFill } from "./drawing-dxf.js";
-import { frameSize, regionOf } from "./drawing-frame.js";
+import { sectionFill } from "./drawing-dxf.js?v=6ed21fe57cb3714b";
+import { frameSize, regionOf } from "./drawing-frame.js?v=6ed21fe57cb3714b";
 
 const inks = {
     VISIBLE: ["#62686b", .80],
