@@ -1,7 +1,7 @@
-import { sectionSurface } from "./drawing-section.js?v=6ed21fe57cb3714b";
-import { triangleIndex } from "./drawing-visibility.js?v=6ed21fe57cb3714b";
-import { cleanDrawing } from "./drawing-clean.js?v=6ed21fe57cb3714b";
-import { axes as frames } from "./drawing-frame.js?v=6ed21fe57cb3714b";
+import { sectionSurface } from "./drawing-section.js?v=37ee5cc07f211b0f";
+import { triangleIndex } from "./drawing-visibility.js?v=37ee5cc07f211b0f";
+import { cleanDrawing } from "./drawing-clean.js?v=37ee5cc07f211b0f";
+import { axes as frames } from "./drawing-frame.js?v=37ee5cc07f211b0f";
 
 function lerp(a,b,t) {
     return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];

@@ -5,8 +5,8 @@ import {
   BoundaryPathFlags, Hatch, HatchBoundaryPath, HatchBoundaryPathArc,
   HatchBoundaryPathPolyline, HatchPatternType,
   LwPolyline, MeasurementUnits, SplineType, UnitsType, VPort, XY, XYZ
-} from '../lib/acad-ts/acad-ts.js?v=6ed21fe57cb3714b';
-import { DrawingBounds, sectionFill, sectionRGB } from './drawing-dxf.js?v=6ed21fe57cb3714b';
+} from '../lib/acad-ts/acad-ts.js?v=37ee5cc07f211b0f';
+import { DrawingBounds, sectionFill, sectionRGB } from './drawing-dxf.js?v=37ee5cc07f211b0f';
 
 const weights = {
   SECTION: LineWeightType.W50,

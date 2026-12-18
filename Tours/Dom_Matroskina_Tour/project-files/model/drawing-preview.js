@@ -1,7 +1,7 @@
-import { fileStem, saveFile } from "./save-file.js?v=6ed21fe57cb3714b";
-import { drawingInput } from "./drawing-input.js?v=6ed21fe57cb3714b";
-import { viewport } from "./drawing-viewport.js?v=6ed21fe57cb3714b";
-import { readFrame, applyFrame, centerFor, poseFor } from "./drawing-frame.js?v=6ed21fe57cb3714b";
+import { fileStem, saveFile } from "./save-file.js?v=37ee5cc07f211b0f";
+import { drawingInput } from "./drawing-input.js?v=37ee5cc07f211b0f";
+import { viewport } from "./drawing-viewport.js?v=37ee5cc07f211b0f";
+import { readFrame, applyFrame, centerFor, poseFor } from "./drawing-frame.js?v=37ee5cc07f211b0f";
 
 const get = id => document.getElementById(id);
 const names = {top:"Сверху",bottom:"Снизу",front:"Спереди",back:"Сзади",left:"Слева",right:"Справа"};
@@ -97,7 +97,7 @@ export function setupDrawing(model, lighting, ruler, modelSnap, setView) {
         report(preview ? "Обновляю чертёж…" : "Строю чертёж…");
         try {
             if (worker) return worker.postMessage({type:"project",key,view,limits});
-            worker = new Worker(new URL("./drawing-worker.js?v=6ed21fe57cb3714b",import.meta.url),{type:"module"});
+            worker = new Worker(new URL("./drawing-worker.js?v=37ee5cc07f211b0f",import.meta.url),{type:"module"});
             worker.onmessage = receive;
             worker.onerror = event => fail(event.message);
             const meshes = drawingInput(lighting);

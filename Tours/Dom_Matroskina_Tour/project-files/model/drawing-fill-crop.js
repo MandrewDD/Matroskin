@@ -1,4 +1,4 @@
-import { sectionFill } from "./drawing-dxf.js?v=6ed21fe57cb3714b";
+import { sectionFill } from "./drawing-dxf.js?v=37ee5cc07f211b0f";
 
 // HATCH paths can use a full circle directly. For a partially clipped circle
 // include the exact crop intersections and keep chord error below 0.001 mm.

@@ -1,6 +1,6 @@
-import { kind, sourceURL, showOriginal } from "./catalog.js?v=6ed21fe57cb3714b";
-import { setupZoom } from "./zoom.js?v=6ed21fe57cb3714b";
-import { setupRuler } from "./ruler.js?v=6ed21fe57cb3714b";
+import { kind, sourceURL, showOriginal } from "./catalog.js?v=37ee5cc07f211b0f";
+import { setupZoom } from "./zoom.js?v=37ee5cc07f211b0f";
+import { setupRuler } from "./ruler.js?v=37ee5cc07f211b0f";
 
 // Unversioned files.js from earlier tours still imports both names.
 export { kind };
@@ -80,32 +80,30 @@ export async function preview(file, active) {
         ? (type === "dxf" ? "Чертёж 2D" : "")
         : "Предпросмотр · " + file.preview.split("/").pop();
 
-    function unavailable() {
+    function unavailable(hint) {
         if (!active()) return;
         ruler.bind(null);
         controls = null;
         gridButton.hidden = true;
         get("dock").hidden = get("pages").hidden = true;
         content.replaceChildren();
-        notice.textContent = "Предпросмотр недоступен. Скачайте файл, чтобы его открыть.";
+        notice.textContent = "Предпросмотр недоступен. " + (typeof hint === "string" ? hint :
+            "Скачайте файл, чтобы его открыть.");
     }
 
     if (type === "image") {
         current = showImage(url, file, unavailable);
     } else if (type === "model") {
-        const [{ openModel }, { setupModelTools }] = await Promise.all([
-            import("./media.js?v=6ed21fe57cb3714b"), import("./model/model-tools.js?v=6ed21fe57cb3714b"),
-        ]);
+        const { previewModel } = await import("./model/import-model.js?v=37ee5cc07f211b0f");
         if (!active()) return;
-        const viewer = openModel(content, url, unavailable, (model, lighting) =>
-            setupModelTools(model, lighting, viewer, ruler));
-        current = viewer;
+        const extension = file.preview.split(".").pop().toLowerCase();
+        current = previewModel(content, url, extension, ruler, get("facts"), unavailable);
     } else if (type === "pdf") {
-        const { openPDF } = await import("./media.js?v=6ed21fe57cb3714b");
+        const { openPDF } = await import("./media.js?v=37ee5cc07f211b0f");
         if (!active()) return;
         current = openPDF(content, url, unavailable, showPages);
     } else if (type === "dxf") {
-        const { openDXF } = await import("./dxf.js?v=6ed21fe57cb3714b");
+        const { openDXF } = await import("./dxf.js?v=37ee5cc07f211b0f");
         if (!active()) return;
         current = openDXF(content, url, unavailable, adapter => {
             ruler.bind(() => adapter);
@@ -113,7 +111,7 @@ export async function preview(file, active) {
             current.setGridVisible(gridButton.getAttribute("aria-pressed") === "true");
         });
     } else if (type === "table") {
-        const { openTable } = await import("./table.js?v=6ed21fe57cb3714b");
+        const { openTable } = await import("./table.js?v=37ee5cc07f211b0f");
         if (!active()) return;
         current = openTable(content, url, unavailable);
     } else return unavailable();

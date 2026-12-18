@@ -1,7 +1,7 @@
-import { setupGrid } from "./grid.js?v=6ed21fe57cb3714b";
-import { renderImage } from "./export-image.js?v=6ed21fe57cb3714b";
-import { fileStem, saveFile } from "./save-file.js?v=6ed21fe57cb3714b";
-import { frameSize } from "./drawing-frame.js?v=6ed21fe57cb3714b";
+import { setupGrid } from "./grid.js?v=37ee5cc07f211b0f";
+import { renderImage } from "./export-image.js?v=37ee5cc07f211b0f";
+import { fileStem, saveFile } from "./save-file.js?v=37ee5cc07f211b0f";
+import { frameSize } from "./drawing-frame.js?v=37ee5cc07f211b0f";
 
 const get = id => document.getElementById(id);
 
@@ -104,6 +104,7 @@ export function setupPhoto(model, lighting, drawing) {
         frame.toggleAttribute("data-controls", margin >= 52 || side >= 52);
     }
     function select(isDrawing) {
+        if (isDrawing && tabs[1].hidden) return;
         if (isDrawing === png.hidden) return;
         if (isDrawing && !png.reportValidity()) return;
         png.hidden = isDrawing;

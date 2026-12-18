@@ -275,7 +275,7 @@ function createMarker(container, { name, label, count, scale, open, highlight })
 }
 
 async function enableProjectFiles(tour, viewer) {
-    const { readIndex } = await import("./project-files/catalog.js?v=6ed21fe57cb3714b");
+    const { readIndex } = await import("./project-files/catalog.js?v=37ee5cc07f211b0f");
     const files = await readIndex(tour.projectFiles ?? []);
     if (!files.length) return;
 
@@ -295,7 +295,7 @@ async function enableProjectFiles(tour, viewer) {
         frame.title = button.textContent;
         // The embedded browser shares this exact index, even during a Pages update.
         frame.projectFiles = files;
-        frame.src = "project-files/index.html?v=6ed21fe57cb3714b";
+        frame.src = "project-files/index.html?v=37ee5cc07f211b0f";
         fallback.hidden = false;
         dialog.append(frame);
         dialog.addEventListener("close", () => {

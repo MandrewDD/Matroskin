@@ -44,7 +44,7 @@ function checkArchive(buffer) {
 }
 
 async function parseWorkbook(buffer, extension) {
-    const { read } = await import("./lib/sheetjs/xlsx.js?v=6ed21fe57cb3714b");
+    const { read } = await import("./lib/sheetjs/xlsx.js?v=37ee5cc07f211b0f");
     const options = { dense: true, sheetRows: MAX_ROWS + 1, cellHTML: false, raw: true };
     if (extension === "csv" || extension === "tsv") {
         const bytes = new Uint8Array(buffer);

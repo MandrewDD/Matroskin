@@ -1,7 +1,7 @@
-import { createModelSnap } from "../model-snap.js?v=6ed21fe57cb3714b";
-import { setupProjection, prepareSection } from "./model-section.js?v=6ed21fe57cb3714b";
-import { setupPhoto } from "./photo.js?v=6ed21fe57cb3714b";
-import { setupDrawing } from "./drawing-preview.js?v=6ed21fe57cb3714b";
+import { createModelSnap } from "../model-snap.js?v=37ee5cc07f211b0f";
+import { setupProjection, prepareSection } from "./model-section.js?v=37ee5cc07f211b0f";
+import { setupPhoto } from "./photo.js?v=37ee5cc07f211b0f";
+import { setupDrawing } from "./drawing-preview.js?v=37ee5cc07f211b0f";
 
 const id = key => document.getElementById(key);
 
@@ -98,6 +98,21 @@ export function setupModelTools(model, lighting, viewer, ruler) {
     const removeSection = prepareSection(model, lighting, ruler);
     const selectView = setupPresets(model, lighting, viewer);
     const drawing = setupDrawing(model, lighting, ruler, () => createModelSnap(model, lighting), selectView);
+    // PLY may contain only a point cloud. There is no surface to intersect,
+    // dimension or project as an architectural drawing.
+    let surfaces = false;
+    lighting.scene.model.traverseVisible(object => {
+        if (object.isMesh) surfaces = true;
+        if (object.isPoints) {
+            object.material.sizeAttenuation = false;
+            object.material.size = 2;
+            object.material.needsUpdate = true;
+        }
+    });
+    if (!surfaces) {
+        ruler.bind(null);
+        id("section-tool").hidden = id("dwg-tab").hidden = true;
+    }
     const removePhoto = setupPhoto(model, lighting, drawing);
     id("reset").onclick = () => lighting.drawingView ? drawing.fit() : viewer.reset();
 

@@ -1,6 +1,6 @@
-import { axisRange } from "./ranges.js?v=6ed21fe57cb3714b";
-import { buildCaps } from "./caps.js?v=6ed21fe57cb3714b";
-import { createModelSnap } from "../model-snap.js?v=6ed21fe57cb3714b";
+import { axisRange } from "./ranges.js?v=37ee5cc07f211b0f";
+import { buildCaps } from "./caps.js?v=37ee5cc07f211b0f";
+import { createModelSnap } from "../model-snap.js?v=37ee5cc07f211b0f";
 
 const get = id => document.getElementById(id);
 const negate = value => value == null ? null : -value;

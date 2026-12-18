@@ -1,4 +1,4 @@
-import { setViewportRenderer } from "./zoom.js?v=6ed21fe57cb3714b";
+import { setViewportRenderer } from "./zoom.js?v=37ee5cc07f211b0f";
 
 function nearest({ chunk, count, xy, flags, boxes }, x, y, radius) {
     let vertex = radius * radius;
@@ -161,7 +161,7 @@ export function openDXF(container, url, fail, onGridReady) {
             throw new Error("DXF files must be served from this site.");
         }
         url = source.href;
-        worker = new Worker(new URL("./dxf-worker.js?v=6ed21fe57cb3714b", import.meta.url), { type: "module" });
+        worker = new Worker(new URL("./dxf-worker.js?v=37ee5cc07f211b0f", import.meta.url), { type: "module" });
         worker.onmessage = show;
         worker.onerror = worker.onmessageerror = unavailable;
         setViewportRenderer(container, redraw);

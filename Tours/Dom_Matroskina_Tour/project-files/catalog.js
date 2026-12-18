@@ -54,7 +54,7 @@ export function kind(path) {
     const extension = path.split(".").pop().toLowerCase();
     if (/^(jpe?g|png|gif|webp|avif|bmp|svg)$/.test(extension)) return "image";
     if (/^(xlsx?|ods|csv|tsv)$/.test(extension)) return "table";
-    if (extension === "glb") return "model";
+    if (/^(glb|gltf|obj|stl|ply|fbx|usd[acz]?|step|stp|iges|igs|ifc|skp|blend)$/.test(extension)) return "model";
     if (extension === "dxf" || extension === "pdf") return extension;
     return "download";
 }
@@ -71,7 +71,8 @@ export function fileBrowser(paths) {
     for (const path of paths) {
         const name = path.split("/").pop();
         const companion = previews.get(path.replace(/\.[^./]+$/, ""));
-        const preview = companion && (!name.includes(".") || ["download", "dxf"].includes(kind(path)))
+        const preview = companion && (!name.includes(".") || ["download", "dxf"].includes(kind(path))
+            || (kind(path) === "model" && !/\.glb$/i.test(path)))
             ? companion : path;
         if (preview !== path) hidden.add(preview);
         files.set(path, { name, path, preview });

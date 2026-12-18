@@ -1,4 +1,4 @@
-import { readIndex, encodePath, fileBrowser, kind, showOriginal } from "./catalog.js?v=6ed21fe57cb3714b";
+import { readIndex, encodePath, fileBrowser, kind, showOriginal } from "./catalog.js?v=37ee5cc07f211b0f";
 
 const paths = {
     "sort": "M4 5h11 M4 10h8 M4 15h5 M18 6v14m-4-4 4 4 4-4",
@@ -72,7 +72,7 @@ async function showFile(file) {
     // Keep originals and navigation usable even if an optional viewer fails to load.
     const active = () => selection === request;
     try {
-        preview ??= (await import("./preview.js?v=6ed21fe57cb3714b")).preview;
+        preview ??= (await import("./preview.js?v=37ee5cc07f211b0f")).preview;
         if (active()) await preview(file, active);
     } catch (error) {
         console.warn("Could not open file preview.", error);

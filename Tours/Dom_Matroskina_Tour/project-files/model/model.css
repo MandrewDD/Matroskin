@@ -17,6 +17,19 @@
 #view[data-kind=model] :is(#measurement circle, #snap) { fill: var(--blue); stroke: white }
 #view[data-kind=model] #snap:is([data-kind=face], [data-kind=plane]) { fill: none; stroke: var(--blue) }
 #view[data-kind=model] #notice { color: #555 }
+#facts .blend-warning { display: block; white-space: normal; line-height: 1.18 }
+#model-unit {
+    pointer-events: auto;
+    cursor: pointer;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    width: auto;
+    field-sizing: content;
+}
 #view[data-kind=model] #actions { align-items: center; top: max(4px, var(--top) - 6px); user-select: none }
 #view[data-kind=model] #actions::before {
     content: ""; position: absolute; z-index: -1;
@@ -229,7 +242,7 @@
 }
 #formats [aria-selected=true] { font-weight:650 }
 #view.drawing :is(#mode, #model-grid, #section-panel .paint) { display:none !important }
-#view.drawing #facts { display: none }
+#view.drawing #facts:not(:has(.blend-warning)) { display: none }
 #drawing-title {
     display:block; color:var(--secondary); font-size:.91rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }

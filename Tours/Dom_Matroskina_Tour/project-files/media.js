@@ -6,12 +6,15 @@ function localSource(url) {
     return source.href;
 }
 
-// Only self-contained glTF 2.0 binaries can be opened without extra resources.
-// Check the same bytes we hand to the viewer, including optional decoder hints.
-async function readModel(url, signal) {
-    const response = await fetch(localSource(url), { signal, redirect: "error" });
-    if (!response.ok) throw new Error("Could not load the model.");
-    const file = await response.blob();
+// Validate imported and original GLBs at the same boundary. Never delegate an
+// external URL or an additional decoder request to model-viewer.
+async function readModel(source, signal) {
+    let file = source;
+    if (!(source instanceof Blob)) {
+        const response = await fetch(localSource(source), { signal, redirect: "error" });
+        if (!response.ok) throw new Error("Could not load the model.");
+        file = await response.blob();
+    }
     const header = new DataView(await file.slice(0, 20).arrayBuffer());
     const length = header.getUint32(12, true);
     if (header.getUint32(0, true) !== 0x46546c67 || header.getUint32(4, true) !== 2 ||
@@ -314,7 +317,7 @@ function setupPan(model, { scene, camera }, signal) {
     model.addEventListener("auxclick", event => event.preventDefault(), options);
 }
 
-export function openModel(container, url, fail, onReady) {
+export function openModel(container, url, fail, onReady, unit = 1) {
     const controller = new AbortController();
     const { signal } = controller;
     let model;
@@ -357,7 +360,7 @@ export function openModel(container, url, fail, onReady) {
     async function load() {
         requireWebGL();
         const [three, file] = await Promise.all([
-            import("./lib/model-viewer/model-viewer.min.js?v=6ed21fe57cb3714b"),
+            import("./lib/model-viewer/model-viewer.min.js?v=37ee5cc07f211b0f"),
             readModel(url, signal),
         ]);
         if (signal.aborted) return;
@@ -405,6 +408,7 @@ export function openModel(container, url, fail, onReady) {
         model.setAttribute("exposure", "0.85");
         // The directional light already casts shadows on model surfaces.
         model.setAttribute("shadow-intensity", "0");
+        if (unit !== 1) model.setAttribute("scale", [unit, unit, unit].join(" "));
         source = URL.createObjectURL(file);
         model.src = source;
         container.append(model);
@@ -487,9 +491,9 @@ export function openPDF(container, url, fail, setPages) {
     }
 
     async function load() {
-        const pdfjs = await import("./lib/pdfjs/pdf.min.js?v=6ed21fe57cb3714b");
+        const pdfjs = await import("./lib/pdfjs/pdf.min.js?v=37ee5cc07f211b0f");
         if (disposed) return;
-        pdfjs.GlobalWorkerOptions.workerSrc = new URL("./lib/pdfjs/pdf.worker.min.js?v=6ed21fe57cb3714b", import.meta.url).href;
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL("./lib/pdfjs/pdf.worker.min.js?v=37ee5cc07f211b0f", import.meta.url).href;
         loading = pdfjs.getDocument({
             url: localSource(url),
             isEvalSupported: false,

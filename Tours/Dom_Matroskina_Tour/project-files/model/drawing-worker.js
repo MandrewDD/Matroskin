@@ -1,7 +1,7 @@
-import { projectDrawing } from "./drawing.js?v=6ed21fe57cb3714b";
-import { projectOblique } from "./drawing-oblique.js?v=6ed21fe57cb3714b";
-import { cropLines } from "./drawing-crop.js?v=6ed21fe57cb3714b";
-import { cropFills } from "./drawing-fill-crop.js?v=6ed21fe57cb3714b";
+import { projectDrawing } from "./drawing.js?v=37ee5cc07f211b0f";
+import { projectOblique } from "./drawing-oblique.js?v=37ee5cc07f211b0f";
+import { cropLines } from "./drawing-crop.js?v=37ee5cc07f211b0f";
+import { cropFills } from "./drawing-fill-crop.js?v=37ee5cc07f211b0f";
 
 // The GLB is static. Retain the transferred buffers across all six views
 // and only receive new bounds when a section slider moves.
@@ -33,13 +33,13 @@ self.onmessage = async ({data}) => {
         const region = {rect,fills};
         let bytes;
         if (type === "dwg") {
-            const {writeDWG} = await import("./dwg.js?v=6ed21fe57cb3714b");
+            const {writeDWG} = await import("./dwg.js?v=37ee5cc07f211b0f");
             bytes = await writeDWG(snapshot,color,sectionColor,region);
         } else if (type === "dxf") {
-            const {writeDXF} = await import("./drawing-dxf.js?v=6ed21fe57cb3714b");
+            const {writeDXF} = await import("./drawing-dxf.js?v=37ee5cc07f211b0f");
             bytes = new TextEncoder().encode(writeDXF(snapshot,color,sectionColor,region));
         } else if (type === "pdf" || type === "svg") {
-            const {writePDF,writeSVG} = await import("./drawing-vector.js?v=6ed21fe57cb3714b");
+            const {writePDF,writeSVG} = await import("./drawing-vector.js?v=37ee5cc07f211b0f");
             const encode = type === "pdf" ? writePDF : writeSVG;
             bytes = encode(snapshot,color,sectionColor,region);
         } else {
