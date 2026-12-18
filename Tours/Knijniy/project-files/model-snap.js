@@ -1,16 +1,20 @@
 // The GLB is static. Project once per camera pose, then inspect only triangles
 // touching the pointer neighbourhood, including those just outside the silhouette.
-function projectMeshes(scene, camera, three, width, height) {
+function projectMeshes(scene, camera, three, width, height, planes) {
     const meshes = [];
     const view = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse);
     const instance = view.clone();
     const vertex = camera.position.clone();
     const clip = new three.Vector4();
-    scene.model.updateWorldMatrix(true, true);
-    scene.model.traverseVisible(mesh => {
-        if (!mesh.isMesh || mesh.userData.noHit || !mesh.material.visible) return;
-        const { index, attributes } = mesh.geometry;
-        const count = attributes.position.count;
+    scene.target.updateWorldMatrix(true, true);
+    const inverse = scene.target.matrixWorld.clone().invert();
+    function add(mesh) {
+        if (!mesh.isMesh || mesh.userData.noHit || mesh.material.visible === false) return;
+        const { index, attributes, drawRange } = mesh.geometry;
+        const start = drawRange.start;
+        const end = Math.min(index?.count ?? attributes.position.count, start + drawRange.count);
+        const count = index ? attributes.position.count : end;
+        if (end - start < 3) return;
         for (let n = 0; n < (mesh.isInstancedMesh ? mesh.count : 1); n++) {
             const world = mesh.matrixWorld.clone();
             if (mesh.isInstancedMesh) {
@@ -19,17 +23,29 @@ function projectMeshes(scene, camera, three, width, height) {
             }
             const matrix = view.clone().multiply(world);
             const points = new Float64Array(3 * count);
+            const local = planes.length ? new Float64Array(3 * count) : null;
+            const transform = inverse.clone().multiply(world);
             for (let i = 0; i < count; i++) {
                 mesh.getVertexPosition(i, vertex);
                 clip.copy(vertex).applyMatrix4(matrix);
-                const q = 1 / clip.w;
-                points[3 * i] = (1 + clip.x * q) * width / 2;
-                points[3 * i + 1] = (1 - clip.y * q) * height / 2;
-                points[3 * i + 2] = q;
+                if (local) vertex.applyMatrix4(transform).toArray(local, i * 3);
+                const invW = 1 / clip.w;
+                points[3 * i] = (1 + clip.x * invW) * width / 2;
+                points[3 * i + 1] = (1 - clip.y * invW) * height / 2;
+                // In orthographic projection W is always one. Reversed NDC
+                // depth keeps closer points larger and reserves zero for misses.
+                points[3 * i + 2] = camera.isOrthographicCamera ? 2 - clip.z : invW;
             }
-            meshes.push({ points, index: index?.array, side: mesh.material.side, mirrored: world.determinant() < 0 });
+            meshes.push({
+                points, local, index: index?.array, start, end,
+                side: mesh.material.side, mirrored: world.determinant() < 0,
+            });
         }
-    });
+    }
+    scene.model.traverseVisible(add);
+    for (const mesh of scene.target.children) {
+        if (mesh.visible && mesh.userData.sectionCap) add(mesh);
+    }
     return meshes;
 }
 
@@ -37,21 +53,45 @@ function cross(a, b, p) {
     return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 }
 
-function nearbyFaces(meshes, x, y, radius) {
+// A signed distance divided by clip W is linear in screen space.
+// Clip only the triangles under the pointer, before visibility and snapping.
+function trim(polygon, plane) {
+    const output = [];
+    let a = polygon.at(-1);
+    for (const b of polygon) {
+        const u = a.d[plane], v = b.d[plane];
+        if (u * v < 0) {
+            const mix = (x, y) => (y * u - x * v) / (u - v);
+            output.push({
+                x: mix(a.x, b.x), y: mix(a.y, b.y), q: mix(a.q, b.q),
+                d: a.d.map((value, i) => mix(value, b.d[i])),
+            });
+        }
+        if (v >= 0) output.push(b);
+        a = b;
+    }
+    return output;
+}
+
+function nearbyFaces({ meshes, planes, ortho, minDepth, maxDepth }, x, y, radius) {
     const faces = [];
     const left = x - radius, right = x + radius, top = y - radius, bottom = y + radius;
-    for (const { points, index, side, mirrored } of meshes) {
-        const count = index?.length ?? points.length / 3;
+    for (const { points, local, index, side, mirrored, start, end } of meshes) {
         const vertices = new Map();
         function at(i) {
             let p = vertices.get(i);
             if (!p) {
                 p = { x: points[i], y: points[i + 1], q: points[i + 2] };
+                p.d = planes.map(({ axis, sign, level }) => {
+                    const diff = (local[i + axis] - level) * sign;
+                    return Math.abs(diff) < 1e-6 ? 0 : diff * (ortho ? 1 : p.q);
+                });
+                p.d.push(p.q - minDepth, maxDepth - p.q);
                 vertices.set(i, p);
             }
             return p;
         }
-        for (let i = 0; i < count; i += 3) {
+        for (let i = start; i + 2 < end; i += 3) {
             const j = 3 * (index ? index[i] : i);
             const k = 3 * (index ? index[i + 1] : i + 1);
             const l = 3 * (index ? index[i + 2] : i + 2);
@@ -61,17 +101,25 @@ function nearbyFaces(meshes, x, y, radius) {
                 (points[j + 1] > bottom && points[k + 1] > bottom && points[l + 1] > bottom)) continue;
             const a = at(j), b = at(k), c = at(l);
             const area = cross(a, b, c);
-            if (!area || a.q <= 0 || b.q <= 0 || c.q <= 0) continue;
+            if (!area || (!ortho && (a.q <= 0 || b.q <= 0 || c.q <= 0))) continue;
             // Screen Y increases downwards. Three.js reverses winding for mirrored meshes.
             const front = (area < 0) !== mirrored;
             if ((side === 0 && !front) || (side === 1 && front)) continue;
-            faces.push({ a, b, c, area });
+            let polygon = [a, b, c];
+            for (let n = 0; n < a.d.length && polygon.length; n++) {
+                if (polygon.some(p => p.d[n] < 0)) polygon = trim(polygon, n);
+            }
+            for (let n = 2; n < polygon.length; n++) {
+                const a = polygon[0], b = polygon[n - 1], c = polygon[n];
+                const area = cross(a, b, c);
+                if (Math.abs(area) > 1e-9) faces.push({ a, b, c, area });
+            }
         }
     }
     return faces;
 }
 
-// Reciprocal camera depth is linear in screen space, even on a slanted face.
+// Both depth keys vary linearly in screen space, even on a slanted face.
 function depthAt({ a, b, c, area }, p, extend = false) {
     const u = cross(a, p, c) / area;
     const v = cross(a, b, p) / area;
@@ -134,10 +182,14 @@ function nearestEdge(faces, x, y, radius, viewport) {
 }
 
 export function createModelSnap(model, lighting) {
-    const { scene, camera, three } = lighting;
+    const { scene, three } = lighting;
+    const cameraForView = () => lighting.displayCamera?.() ?? lighting.camera;
+    const uncut = [];
     let cache;
 
     function pick(clientX, clientY, tolerance = 10) {
+        const camera = cameraForView();
+        const ortho = Boolean(camera.isOrthographicCamera);
         const { left, top, width, height } = model.getBoundingClientRect();
         const x = clientX - left, y = clientY - top;
         if (!width || !height || x < 0 || x > width || y < 0 || y > height) return null;
@@ -145,10 +197,17 @@ export function createModelSnap(model, lighting) {
         scene.target.updateWorldMatrix(true, false);
         const matrix = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse)
             .multiply(scene.target.matrixWorld);
-        if (!cache || !cache.matrix.equals(matrix) || width !== cache.width || height !== cache.height) {
-            cache = { matrix, width, height, meshes: projectMeshes(scene, camera, three, width, height) };
+        const levels = lighting.section?.levels ?? uncut;
+        if (!cache || ortho !== cache.ortho || levels !== cache.levels ||
+                !cache.matrix.equals(matrix) || width !== cache.width || height !== cache.height) {
+            const planes = levels.flatMap((level, i) => level === null ? [] :
+                [{ axis: i >> 1, sign: i % 2 ? -1 : 1, level }]);
+            const meshes = projectMeshes(scene, camera, three, width, height, planes);
+            const minDepth = ortho ? 1 : 1 / camera.far;
+            const maxDepth = ortho ? 3 : 1 / camera.near;
+            cache = { matrix, width, height, levels, planes, meshes, ortho, minDepth, maxDepth };
         }
-        const faces = nearbyFaces(cache.meshes, x, y, tolerance);
+        const faces = nearbyFaces(cache, x, y, tolerance);
         if (!faces.length) return null;
         // A single wall can hide thousands of vertices. Check likely blockers first.
         const depth = face => Math.max(face.a.q, face.b.q, face.c.q);
@@ -164,17 +223,21 @@ export function createModelSnap(model, lighting) {
             hit = { x, y, q: frontDepth(faces, { x, y }) };
             if (!hit.q) return null;
         }
-        const ray = camera.position.clone().set(2 * hit.x / width - 1, 1 - 2 * hit.y / height, 0)
+        const ray = camera.position.clone().set(2 * hit.x / width - 1, 1 - 2 * hit.y / height, ortho ? 2 - hit.q : 0)
             .applyMatrix4(camera.projectionMatrixInverse);
-        ray.multiplyScalar(-1 / (hit.q * ray.z)).applyMatrix4(camera.matrixWorld);
-        return { kind, point: scene.target.worldToLocal(ray).toArray() };
+        if (!ortho) ray.multiplyScalar(-1 / (hit.q * ray.z));
+        ray.applyMatrix4(camera.matrixWorld);
+        scene.target.worldToLocal(ray);
+        return { kind, point: [ray.x, -ray.z, ray.y] };
     }
 
     function project(point) {
+        const camera = cameraForView();
         camera.updateWorldMatrix(true, false);
-        const p = scene.target.localToWorld(camera.position.clone().fromArray(point))
+        const local = camera.position.clone().set(point[0], point[2], -point[1]);
+        const p = scene.target.localToWorld(local)
             .applyMatrix4(camera.matrixWorldInverse);
-        if (p.z >= 0) return null;
+        if (-p.z < camera.near || -p.z > camera.far) return null;
         p.applyMatrix4(camera.projectionMatrix);
         const { width, height } = model.getBoundingClientRect();
         return { x: (1 + p.x) * width / 2, y: (1 - p.y) * height / 2 };
@@ -182,12 +245,21 @@ export function createModelSnap(model, lighting) {
 
     function onViewChange(fn) {
         const update = () => fn();
+        const invalidate = () => {
+            cache = null;
+            fn();
+        };
         const observer = new ResizeObserver(update);
         observer.observe(model);
         model.addEventListener("camera-change", update);
+        model.addEventListener("section-change", invalidate);
+        model.addEventListener("projection-change", invalidate);
         return () => {
+            cache = null;
             observer.disconnect();
             model.removeEventListener("camera-change", update);
+            model.removeEventListener("section-change", invalidate);
+            model.removeEventListener("projection-change", invalidate);
         };
     }
 

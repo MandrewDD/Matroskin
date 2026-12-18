@@ -99,7 +99,7 @@ h1, #filename { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.25; font-wei
 .current, .current .suffix { font-weight: 650; color: #fff; }
 .empty { font-size: .92rem; color: var(--secondary); }
 #tree footer { margin-top: auto; font-size: .87rem; color: var(--secondary); }
-#view { isolation: isolate; overflow: hidden; background: #161616; }
+#view { isolation: isolate; overflow: hidden; background: #161616; container-type: inline-size; }
 #canvasArea { overflow: hidden; }
 #content { display: grid; grid-template: 100% / 100%; place-items: center; touch-action: none; user-select: none; }
 #content > img, #content > canvas, model-viewer {
@@ -159,13 +159,58 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
 #view[data-kind=image] .ico { filter: drop-shadow(0 1px 2px #000c); }
 #controls .ico { width: 1.24rem; height: 1.24rem; stroke-width: 2.05; }
 #level, #paging { font-size: .87rem; font-variant-numeric: tabular-nums; }
-#pages, #grid { left: var(--left); bottom: var(--bottom); }
-#grid {
+#pages, #tools { left: var(--left); bottom: var(--bottom); }
+#tools {
     position: absolute;
+    display: flex;
+    gap: 1.4rem;
     color: var(--secondary);
     font-size: .87rem;
+    text-shadow: var(--text-shadow);
 }
-#grid[aria-pressed=true] { color: #a7ceee; }
+#tools button:is([aria-pressed=true], [aria-expanded=true]) { color: #a7ceee; }
+#tools .ico { filter: drop-shadow(0 1px 2px #000b); }
+#measurement, #measurement svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+}
+#measurement {
+    font-size: .83rem;
+    font-weight: 500;
+    text-shadow: 0 1px 3px #000, 0 0 3px #000, 0 0 5px #000;
+}
+#measurement svg {
+    stroke: #9bd6ff;
+    stroke-width: 1.8;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+#measurement svg > * { filter: drop-shadow(0 0 1.4px #000); }
+#measurement circle, #snap { fill: #b6e2ff; stroke: #153449; stroke-width: 1.25; }
+#snap[data-kind=face], #snap[data-kind=plane] { fill: none; stroke: #b6e2ff; stroke-width: 2; }
+#projection { stroke-dasharray: 4 5; stroke-width: 1.3; }
+#distance, #snap-name, #pick-hint {
+    position: absolute;
+    white-space: nowrap;
+    transform: translate(-50%, -50%);
+}
+#distance { font-size: .97rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+#snap-name { font-size: .78rem; }
+#pick-hint { left: 50%; bottom: .1rem; }
+#view[data-kind=model] #pick-hint { bottom: 3rem; }
+@container (max-width: 430px) {
+    #tools { left: .45rem; gap: .45rem; }
+    #grid span { display: none; }
+}
+@container (max-width: 335px) {
+    #ruler span { display: none; }
+    #tools { gap: 0; }
+}
 #grid::before {
     content: "";
     width: 1rem;
@@ -187,11 +232,8 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
 }
 
 :root.overlay { background: #202020; }
-.overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
+.overlay #panel:not(.focus) #view:not([data-kind=table]):not([data-kind=model]) #canvasArea {
     inset: calc(var(--top) + 3rem) var(--right) calc(var(--bottom) + 3rem) var(--left);
-}
-.overlay #panel:not(.focus) #view[data-kind=model] #canvasArea {
-    inset: 2rem 0;
 }
 .overlay #close { display: flex; margin-left: .75rem; }
 .overlay .row:not(.current), .overlay .file:not(.current) .suffix { color: #ddd; }
@@ -199,10 +241,11 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
 @media (hover: hover) {
     .row:hover, .row:hover .suffix, #project button:hover, #tree footer button:hover { color: white; }
     #actions button:hover, #actions a:hover, #controls button:hover, #pages button:hover { opacity: .75; }
+    #tools button:hover { color: #fff; }
 }
 
 @media (min-width: 701px) {
-    :root:not(.overlay) #panel:not(.focus) #view:is([data-kind=image], [data-kind=model]) #fileTop {
+    :root:not(.overlay) #panel:not(.focus) #view[data-kind=image] #fileTop {
         visibility: hidden;
     }
 }
@@ -229,7 +272,7 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
     #pages button { min-width: 2.3rem; }
     #enlarge { display: none; }
     #view:not([data-kind=image]):not([data-kind=model]) #canvasArea,
-    .overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
+    .overlay #panel:not(.focus) #view:not([data-kind=table]):not([data-kind=model]) #canvasArea {
         inset: calc(var(--top) + 3.35rem) .5rem calc(var(--bottom) + 3.2rem);
     }
     #message { bottom: 5rem; width: max-content; }

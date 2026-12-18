@@ -3,6 +3,7 @@ import { openModel, openPDF } from "./media.js";
 import { openDXF } from "./dxf.js";
 import { openTable } from "./table.js";
 import { setupZoom } from "./zoom.js";
+import { setupRuler } from "./ruler.js";
 
 const get = id => document.getElementById(id);
 const content = get("content");
@@ -11,6 +12,7 @@ const zoom = setupZoom(content, get("level"));
 let current;
 let controls;
 const gridButton = get("grid");
+const ruler = setupRuler(content);
 
 gridButton.onclick = () => {
     const visible = gridButton.getAttribute("aria-pressed") !== "true";
@@ -62,6 +64,7 @@ function showImage(url, file, fail) {
 }
 
 export function preview(file) {
+    ruler.bind(null);
     current?.destroy();
     current = null;
     controls = null;
@@ -86,12 +89,11 @@ export function preview(file) {
     get("facts").textContent = file.preview === file.path
         ? (type === "dxf" ? "Чертёж 2D" : "")
         : "Предпросмотр · " + file.preview.split("/").pop();
-    get("dock").hidden = type === "table" || type === "download";
-    get("level").hidden = type === "model";
-    get("fit").hidden = type !== "model";
+    get("dock").hidden = ["table","download","model"].includes(type);
     notice.textContent = "Загрузка…";
 
     function unavailable() {
+        ruler.bind(null);
         controls = null;
         gridButton.hidden = true;
         get("dock").hidden = get("pages").hidden = true;
@@ -101,21 +103,39 @@ export function preview(file) {
 
     controls = zoom;
     if (type === "image") current = showImage(url, file, unavailable);
-    else if (type === "model") controls = current = openModel(content, url, unavailable);
-    else if (type === "pdf") current = openPDF(content, url, unavailable, showPages);
+    else if (type === "model") {
+        controls = null;
+        let viewer;
+        let cancelled = false;
+        current = { destroy() {
+            cancelled = true;
+            viewer?.destroy();
+        }};
+        import("./model/model-tools.js").then(({setupModelTools}) => {
+            if (cancelled) return;
+            viewer = openModel(content, url, unavailable, (model, lighting) =>
+                setupModelTools(model, lighting, viewer, ruler));
+        }).catch(error => {
+            console.error(error);
+            if (!cancelled) unavailable();
+        });
+    } else if (type === "pdf") current = openPDF(content, url, unavailable, showPages);
     else if (type === "dxf") {
-        current = openDXF(content, url, unavailable, () => {
+        current = openDXF(content, url, unavailable, adapter => {
+            ruler.bind(() => adapter);
             gridButton.hidden = false;
             current.setGridVisible(gridButton.getAttribute("aria-pressed") === "true");
         });
-    }
-    else if (type === "table") current = openTable(content, url, unavailable);
+    } else if (type === "table") current = openTable(content, url, unavailable);
     else unavailable();
 }
 
 get("minus").onclick = () => controls?.zoom(1 / 1.25);
 get("plus").onclick = () => controls?.zoom(1.25);
-get("level").onclick = get("fit").onclick = () => controls?.reset();
+get("level").onclick = () => controls?.reset();
 window.addEventListener("pagehide", event => {
-    if (!event.persisted) current?.destroy();
+    if (!event.persisted) {
+        ruler.bind(null);
+        current?.destroy();
+    }
 });

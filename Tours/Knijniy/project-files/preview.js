@@ -4,7 +4,6 @@ import { openDXF } from "./dxf.js";
 import { openTable } from "./table.js";
 import { setupZoom } from "./zoom.js";
 import { setupRuler } from "./ruler.js";
-import { createModelSnap } from "./model-snap.js";
 
 const get = id => document.getElementById(id);
 const content = get("content");
@@ -90,9 +89,7 @@ export function preview(file) {
     get("facts").textContent = file.preview === file.path
         ? (type === "dxf" ? "Чертёж 2D" : "")
         : "Предпросмотр · " + file.preview.split("/").pop();
-    get("dock").hidden = type === "table" || type === "download";
-    get("level").hidden = type === "model";
-    get("fit").hidden = type !== "model";
+    get("dock").hidden = ["table","download","model"].includes(type);
     notice.textContent = "Загрузка…";
 
     function unavailable() {
@@ -107,8 +104,20 @@ export function preview(file) {
     controls = zoom;
     if (type === "image") current = showImage(url, file, unavailable);
     else if (type === "model") {
-        controls = current = openModel(content, url, unavailable, (model, lighting) => {
-            ruler.bind(() => createModelSnap(model, lighting));
+        controls = null;
+        let viewer;
+        let cancelled = false;
+        current = { destroy() {
+            cancelled = true;
+            viewer?.destroy();
+        }};
+        import("./model/model-tools.js").then(({setupModelTools}) => {
+            if (cancelled) return;
+            viewer = openModel(content, url, unavailable, (model, lighting) =>
+                setupModelTools(model, lighting, viewer, ruler));
+        }).catch(error => {
+            console.error(error);
+            if (!cancelled) unavailable();
         });
     } else if (type === "pdf") current = openPDF(content, url, unavailable, showPages);
     else if (type === "dxf") {
@@ -123,7 +132,7 @@ export function preview(file) {
 
 get("minus").onclick = () => controls?.zoom(1 / 1.25);
 get("plus").onclick = () => controls?.zoom(1.25);
-get("level").onclick = get("fit").onclick = () => controls?.reset();
+get("level").onclick = () => controls?.reset();
 window.addEventListener("pagehide", event => {
     if (!event.persisted) {
         ruler.bind(null);

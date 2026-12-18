@@ -176,13 +176,13 @@ function back() {
 }
 
 function keydown(event) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.key === "Escape") {
         event.preventDefault();
         back();
         return;
     }
-    if (event.target === query || event.target.closest("model-viewer, .sheet-scroll")) return;
+    if (event.target.closest("model-viewer, .sheet-scroll, input, select, [role=slider], #formats")) return;
     if (event.key === "/") {
         event.preventDefault();
         expand(false);
@@ -192,7 +192,7 @@ function keydown(event) {
         return;
     }
     const actions = { "+": "plus", "=": "plus", "-": "minus", "0": "level" };
-    if (Object.hasOwn(actions, event.key)) {
+    if (Object.hasOwn(actions, event.key) && !get("dock").hidden) {
         event.preventDefault();
         get(actions[event.key]).click();
     }

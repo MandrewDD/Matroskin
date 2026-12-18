@@ -76,11 +76,12 @@ function* entities(text, header) {
 function arc(draw, x, y, dx, dy, ratio, start, sweep) {
     const steps = Math.ceil(Math.min(tau, Math.abs(sweep)) * 36);
     if (!steps || !Number.isFinite(sweep)) return;
+    const open = Math.abs(sweep) < tau - 1e-8;
     for (let i = 0; i <= steps; i++) {
         const angle = start + sweep * i / steps;
         const u = Math.cos(angle);
         const v = Math.sin(angle) * ratio;
-        draw(x + dx * u - dy * v, y + dy * u + dx * v);
+        draw(x + dx * u - dy * v, y + dy * u + dx * v, open && (i === 0 || i === steps));
     }
 }
 
@@ -104,7 +105,7 @@ function polyline(draw, { points, 70: flags }) {
     }
 }
 
-function spline(draw, { points, knots, weights, 71: degree }) {
+function spline(draw, { points, knots, weights, 70: flags, 71: degree }) {
     if (!Number.isInteger(degree) || degree < 1 || degree > 10 ||
         knots.length !== points.length + degree + 1) return;
     // De Boor evaluation in homogeneous coordinates handles rational splines too.
@@ -129,9 +130,39 @@ function spline(draw, { points, knots, weights, 71: degree }) {
                 }
             }
             const [x, y, w] = work[degree];
-            draw(x / w, y / w);
+            const endpoint = (step === 0 && span === degree) || (step === 16 && span === points.length - 1);
+            draw(x / w, y / w, !(flags & 3) && endpoint);
         }
     }
+}
+
+// Index the same segments as the preview. A box per run of 64 points lets
+// pointer moves skip most of the drawing without a separate tree of objects.
+function snapIndex(count, unit, centreX, centreY) {
+    const chunk = 64;
+    const xy = new Float64Array(count * 2);
+    const flags = new Uint8Array(count);
+    const boxes = new Float64Array(Math.ceil(count / chunk) * 4);
+    const data = { chunk, xy, flags, boxes, count: 0, centreX: centreX * unit, centreY: centreY * unit };
+    function add(x, y, vertex, start) {
+        const i = data.count++;
+        x *= unit;
+        y *= unit;
+        xy[2 * i] = x;
+        xy[2 * i + 1] = y;
+        flags[i] = (vertex ? 1 : 0) | (start ? 2 : 0);
+        const b = Math.floor(i / chunk) * 4;
+        if (i % chunk === 0) {
+            // Include the previous endpoint if the segment crosses a chunk boundary.
+            boxes[b] = boxes[b + 2] = start ? x : xy[2 * i - 2];
+            boxes[b + 1] = boxes[b + 3] = start ? y : xy[2 * i - 1];
+        }
+        boxes[b] = Math.min(boxes[b], x);
+        boxes[b + 1] = Math.min(boxes[b + 1], y);
+        boxes[b + 2] = Math.max(boxes[b + 2], x);
+        boxes[b + 3] = Math.max(boxes[b + 3], y);
+    }
+    return { data, add };
 }
 
 function parseDrawing(text) {
@@ -142,11 +173,11 @@ function parseDrawing(text) {
     function path(mirror = 1) {
         const points = [];
         paths.push(points);
-        return (x, y) => {
+        return (x, y, vertex = true) => {
             if (++count > maxPoints) throw new Error("Drawing too complex.");
             if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error("Invalid vertex.");
             x *= mirror;
-            points.push(x, y);
+            points.push(x, y, Number(vertex));
             left = Math.min(left, x);
             right = Math.max(right, x);
             top = Math.max(top, y);
@@ -184,18 +215,22 @@ function parseDrawing(text) {
     // Keep a single vector path centred close to zero, even for survey coordinates.
     const centreX = left + width / 2;
     const centreY = bottom + height / 2;
-    const geometry = new Path2D();
-    for (const points of paths) {
-        if (points.length < 4) continue;
-        geometry.moveTo(points[0] - centreX, centreY - points[1]);
-        for (let i = 2; i < points.length; i += 2) {
-            geometry.lineTo(points[i] - centreX, centreY - points[i + 1]);
-        }
-    }
     const unit = metresPerUnit[header.units];
     const metre = unit ? 1 / unit : null;
+    const index = unit && snapIndex(count, unit, centreX, centreY);
+    const geometry = new Path2D();
+    for (const points of paths) {
+        if (points.length < 6) continue;
+        for (let i = 0; i < points.length; i += 3) {
+            const x = points[i], y = points[i + 1];
+            if (i === 0) geometry.moveTo(x - centreX, centreY - y);
+            else geometry.lineTo(x - centreX, centreY - y);
+            index?.add(x, y, points[i + 2], i === 0);
+        }
+    }
     const padding = extent / 24;
-    return { geometry, centreX, centreY, metre, width: width + padding, height: height + padding };
+    return { geometry, centreX, centreY, metre, snaps: index?.data,
+        width: width + padding, height: height + padding };
 }
 
 function draw(drawing, view) {
@@ -216,12 +251,17 @@ function draw(drawing, view) {
 
     const { metre, centreX, centreY } = drawing;
     const grid = metre && {
+        cx, cy,
         step: metre * scale,
         x: cx - (centreX % metre) * scale,
         y: cy + (centreY % metre) * scale,
     };
     const image = canvas.transferToImageBitmap();
-    self.postMessage({ image, grid, zoom }, [image]);
+    const { snaps } = drawing;
+    const transfer = [image];
+    if (snaps) transfer.push(snaps.xy.buffer, snaps.flags.buffer, snaps.boxes.buffer);
+    self.postMessage({ image, grid, zoom, snaps }, transfer);
+    drawing.snaps = null;
 }
 
 async function load(url) {

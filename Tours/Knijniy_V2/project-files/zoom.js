@@ -22,7 +22,7 @@ export function setupZoom(content, level) {
         content.classList.toggle("grab", scale > 1);
         const render = renderers.get(content);
         if (render) return render(scale, x, y);
-        const element = content.querySelector("img, canvas");
+        const element = content.querySelector("img, canvas:not(#drawing-canvas)");
         if (element) element.style.transform = "translate(" + x + "px," + y + "px) scale(" + scale + ")";
     }
 
@@ -38,13 +38,13 @@ export function setupZoom(content, level) {
     }
 
     content.addEventListener("wheel", event => {
-        if (!content.querySelector("img, canvas")) return;
+        if (!content.querySelector("img, canvas:not(#drawing-canvas)")) return;
         event.preventDefault();
         zoom(Math.exp(-Math.sign(event.deltaY) * .17), event.clientX, event.clientY);
     }, { passive: false });
 
     content.addEventListener("pointerdown", event => {
-        if (!content.querySelector("img, canvas") || event.button !== 0 || touches.size >= 2) return;
+        if (!content.querySelector("img, canvas:not(#drawing-canvas)") || event.button !== 0 || touches.size >= 2) return;
         content.setPointerCapture(event.pointerId);
         touches.set(event.pointerId, event);
     });

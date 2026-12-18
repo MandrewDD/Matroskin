@@ -168,9 +168,8 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
     font-size: .87rem;
     text-shadow: var(--text-shadow);
 }
-#tools button[aria-pressed=true] { color: #a7ceee; }
+#tools button:is([aria-pressed=true], [aria-expanded=true]) { color: #a7ceee; }
 #tools .ico { filter: drop-shadow(0 1px 2px #000b); }
-#view[data-kind=model] #tools { color: #fff; text-shadow: 0 1px 3px #000, 0 0 4px #000; }
 #measurement, #measurement svg {
     position: absolute;
     inset: 0;
@@ -233,11 +232,8 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
 }
 
 :root.overlay { background: #202020; }
-.overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
+.overlay #panel:not(.focus) #view:not([data-kind=table]):not([data-kind=model]) #canvasArea {
     inset: calc(var(--top) + 3rem) var(--right) calc(var(--bottom) + 3rem) var(--left);
-}
-.overlay #panel:not(.focus) #view[data-kind=model] #canvasArea {
-    inset: 2rem 0;
 }
 .overlay #close { display: flex; margin-left: .75rem; }
 .overlay .row:not(.current), .overlay .file:not(.current) .suffix { color: #ddd; }
@@ -249,7 +245,7 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
 }
 
 @media (min-width: 701px) {
-    :root:not(.overlay) #panel:not(.focus) #view:is([data-kind=image], [data-kind=model]) #fileTop {
+    :root:not(.overlay) #panel:not(.focus) #view[data-kind=image] #fileTop {
         visibility: hidden;
     }
 }
@@ -276,7 +272,7 @@ model-viewer { background: transparent; --poster-color: transparent; --progress-
     #pages button { min-width: 2.3rem; }
     #enlarge { display: none; }
     #view:not([data-kind=image]):not([data-kind=model]) #canvasArea,
-    .overlay #panel:not(.focus) #view:not([data-kind=table]) #canvasArea {
+    .overlay #panel:not(.focus) #view:not([data-kind=table]):not([data-kind=model]) #canvasArea {
         inset: calc(var(--top) + 3.35rem) .5rem calc(var(--bottom) + 3.2rem);
     }
     #message { bottom: 5rem; width: max-content; }

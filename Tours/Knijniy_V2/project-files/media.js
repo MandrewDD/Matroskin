@@ -80,7 +80,8 @@ const occlusionShader = `
         if (normalLength == 0.0) return 0.0;
         normal /= normalLength;
         vec2 projection = vec2(inverseProjection[0][0], inverseProjection[1][1]);
-        vec2 span = -2.0 * p.z * projection;
+        // Orthographic texels have the same size at every depth.
+        vec2 span = 2.0 * (inverseProjection[2][3] == 0.0 ? 1.0 : -p.z) * projection;
         float reachRadius = min(radius, span.y * min(0.06, 28.0 * pixel.y));
         vec2 reach = reachRadius / span;
         float sum = 0.0;
@@ -103,7 +104,7 @@ const occlusionShader = `
 
     void main() {
         gl_FragColor = texture2D(image, coord);
-        if (gl_FragColor.a > 0.99 && texture2D(depthMap, coord).x < 1.0) {
+        if (strength > 0.0 && gl_FragColor.a > 0.99 && texture2D(depthMap, coord).x < 1.0) {
             gl_FragColor.rgb *= 1.0 - ambientOcclusion();
         }
         #include <tonemapping_fragment>
@@ -112,8 +113,9 @@ const occlusionShader = `
 `;
 
 class ModelLighting {
-    constructor(three) {
+    constructor(three, signal) {
         this.three = three;
+        this.signal = signal;
         this.viewport = new three.Vector4();
         this.key = new three.DirectionalLight(0xfffaf3, 2.45);
     }
@@ -148,7 +150,7 @@ class ModelLighting {
         shadow.normalBias = radius * 0.0009;
         shadow.radius = 3;
         shadow.intensity = 0.85;
-        // Orbit and zoom move the camera. The unanimated GLB and light stay fixed.
+        // The GLB is static. Panning only translates it in the light's coordinate system.
         shadow.autoUpdate = false;
         shadow.needsUpdate = true;
         scene.model.traverse(object => {
@@ -196,6 +198,7 @@ class ModelLighting {
 
     render() {
         const { renderer, scene, camera, target } = this;
+        this.section?.prepare();
         renderer.autoClear = true;
         renderer.toneMapping = scene.toneMapping;
         const previousShadows = renderer.shadowMap.enabled;
@@ -215,8 +218,24 @@ class ModelLighting {
                 camera.near = clearance * 0.5;
                 camera.updateProjectionMatrix();
             }
-            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.enabled = this.key.castShadow;
+            // model-viewer pans by translating the object. Undo that translation
+            // when sampling the cached shadow map, without another shadow pass.
+            const { shadow } = this.key;
+            const position = scene.target.position;
+            if (this.shadowPose) {
+                const { origin, projection, translation } = this.shadowPose;
+                translation.makeTranslation(origin.x - position.x, origin.y - position.y, origin.z - position.z);
+                shadow.matrix.copy(projection).multiply(translation);
+            }
             renderer.render(scene, camera);
+            if (!this.shadowPose && shadow.map) {
+                this.shadowPose = {
+                    origin: position.clone(),
+                    projection: shadow.matrix.clone(),
+                    translation: shadow.matrix.clone(),
+                };
+            }
             if (target) {
                 renderer.setRenderTarget(null);
                 renderer.setViewport(this.viewport);
@@ -237,7 +256,8 @@ class ModelLighting {
     }
 
     dispose() {
-        this.scene.remove(this.key);
+        this.key.removeFromParent();
+        this.key.target.removeFromParent();
         this.scene.environmentIntensity = this.environment;
         this.key.dispose();
         this.target?.dispose();
@@ -246,23 +266,76 @@ class ModelLighting {
     }
 }
 
-export function openModel(container, url, fail) {
+// Use a small positive polar limit: three.js clamps the poles internally.
+// An unreachable exact 0 or 180 degree goal keeps the camera damper running.
+const pole = 0.0001;
+const initialOrbit = "33deg 71deg 105%";
+const initialLens = { fieldOfView: "21deg", minFieldOfView: "6deg", maxFieldOfView: "50deg" };
+const views = {
+    top: [0, pole], bottom: [0, 180 - pole],
+    front: [0, 90], back: [180, 90],
+    left: [-90, 90], right: [90, 90],
+};
+
+// Native model-viewer panning consumes Shift+click and recentres on release.
+// Reserve Shift for the ruler and move the target parallel to the screen.
+function setupPan(model, { scene, camera }, signal) {
+    const options = { capture: true, signal };
+    let drag;
+    function finish(event) {
+        if (event.pointerId === drag?.id) drag = null;
+    }
+    model.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse" || ![1, 2].includes(event.button)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        model.setPointerCapture(event.pointerId);
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, buttons: event.buttons };
+    }, options);
+    model.addEventListener("pointermove", event => {
+        if (event.pointerId !== drag?.id) return;
+        if (!(event.buttons & drag.buttons)) return finish(event);
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        const height = model.getBoundingClientRect().height;
+        if (!height || (!dx && !dy)) return;
+        const scale = 2 * camera.position.length() * camera.projectionMatrixInverse.elements[5] / height;
+        const offset = camera.position.clone().set(-dx, dy, 0).applyQuaternion(camera.quaternion);
+        const target = scene.getTarget().addScaledVector(offset, scale);
+        scene.boundingSphere.clampPoint(target, target);
+        scene.setTarget(target.x, target.y, target.z);
+        model.jumpCameraToGoal();
+    }, options);
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        model.addEventListener(type, finish, options);
+    }
+    model.addEventListener("contextmenu", event => event.preventDefault(), options);
+    model.addEventListener("auxclick", event => event.preventDefault(), options);
+}
+
+export function openModel(container, url, fail, onReady) {
     const controller = new AbortController();
     const { signal } = controller;
     let model;
     let lighting;
     let source;
+    let disposeTools;
     let pendingZoom = 1;
 
     function destroy() {
         if (signal.aborted) return;
         controller.abort();
-        if (lighting) {
-            model.unregisterEffectComposer();
-            lighting.dispose();
+        try {
+            if (typeof disposeTools === "function") disposeTools();
+        } finally {
+            if (lighting) {
+                model.unregisterEffectComposer();
+                lighting.dispose();
+            }
+            model?.remove();
+            if (source) URL.revokeObjectURL(source);
         }
-        model?.remove();
-        if (source) URL.revokeObjectURL(source);
     }
 
     function unavailable() {
@@ -294,16 +367,18 @@ export function openModel(container, url, fail) {
         if (!(model instanceof ModelViewerElement)) throw new Error("The model viewer could not start.");
         model.addEventListener("error", unavailable, { signal });
         model.addEventListener("load", () => {
-            lighting = new ModelLighting(three);
+            lighting = new ModelLighting(three, signal);
             model.registerEffectComposer(lighting);
             lighting.prepareOcclusion();
+            setupPan(model, lighting, signal);
             model.setAttribute("data-ready", "");
+            disposeTools = onReady?.(model, lighting);
             if (pendingZoom !== 1) zoom(pendingZoom);
         }, { signal, once: true });
 
         model.alt = "Трёхмерная модель";
         model.a11y = {
-            "interaction-prompt": "Вращайте модель мышью, пальцем или клавишами со стрелками.",
+            "interaction-prompt": "Вращайте модель левой кнопкой мыши, пальцем или стрелками. Удерживайте среднюю или правую кнопку мыши для перемещения.",
             front: "Вид спереди", right: "Вид справа", back: "Вид сзади", left: "Вид слева",
             "upper-front": "Вид сверху спереди", "upper-right": "Вид сверху справа",
             "upper-back": "Вид сверху сзади", "upper-left": "Вид сверху слева",
@@ -312,21 +387,24 @@ export function openModel(container, url, fail) {
         };
         model.setAttribute("camera-controls", "");
         model.setAttribute("disable-pan", "");
+        // The invisible default pan target otherwise intercepts drags at the centre.
+        const panTarget = document.createElement("span");
+        panTarget.slot = "pan-target";
+        panTarget.hidden = true;
+        model.append(panTarget);
         model.setAttribute("disable-tap", "");
         model.setAttribute("interaction-prompt", "none");
         model.setAttribute("touch-action", "none");
         model.setAttribute("loading", "eager");
-        model.setAttribute("camera-orbit", "33deg 71deg 105%");
-        model.setAttribute("min-camera-orbit", "auto 6deg 105%");
-        model.setAttribute("max-camera-orbit", "auto 174deg 105%");
-        model.setAttribute("field-of-view", "21deg");
-        model.setAttribute("min-field-of-view", "6deg");
-        model.setAttribute("max-field-of-view", "50deg");
+        model.setAttribute("camera-orbit", initialOrbit);
+        model.setAttribute("min-camera-orbit", "auto " + pole + "deg 105%");
+        model.setAttribute("max-camera-orbit", "auto " + (180 - pole) + "deg 105%");
+        Object.assign(model, initialLens);
         model.setAttribute("environment-image", "neutral");
         model.setAttribute("tone-mapping", "neutral");
         model.setAttribute("exposure", "0.85");
-        model.setAttribute("shadow-intensity", "0.95");
-        model.setAttribute("shadow-softness", "0.9");
+        // The directional light already casts shadows on model surfaces.
+        model.setAttribute("shadow-intensity", "0");
         source = URL.createObjectURL(file);
         model.src = source;
         container.append(model);
@@ -336,11 +414,20 @@ export function openModel(container, url, fail) {
     return {
         destroy,
         zoom,
+        setView(name) {
+            if (signal.aborted || !model?.loaded || !Object.hasOwn(views, name)) return;
+            const [theta, phi] = views[name];
+            model.cameraOrbit = theta + "deg " + phi + "deg 105%";
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) model.jumpCameraToGoal();
+        },
         reset() {
             pendingZoom = 1;
             if (signal.aborted || !model?.loaded) return;
-            model.requestUpdate("cameraOrbit");
-            model.requestUpdate("fieldOfView");
+            model.cameraOrbit = initialOrbit;
+            model.cameraTarget = "auto auto auto";
+            Object.assign(model, initialLens);
+            for (const prop of ["fieldOfView", "cameraOrbit", "cameraTarget"]) model.requestUpdate(prop);
+            if (matchMedia("(prefers-reduced-motion: reduce)").matches) model.jumpCameraToGoal();
         },
     };
 }
