@@ -246,7 +246,7 @@ class ModelLighting {
     }
 }
 
-export function openModel(container, url, fail) {
+export function openModel(container, url, fail, onReady) {
     const controller = new AbortController();
     const { signal } = controller;
     let model;
@@ -298,6 +298,7 @@ export function openModel(container, url, fail) {
             model.registerEffectComposer(lighting);
             lighting.prepareOcclusion();
             model.setAttribute("data-ready", "");
+            onReady?.(model, lighting);
             if (pendingZoom !== 1) zoom(pendingZoom);
         }, { signal, once: true });
 
@@ -312,6 +313,11 @@ export function openModel(container, url, fail) {
         };
         model.setAttribute("camera-controls", "");
         model.setAttribute("disable-pan", "");
+        // The invisible default pan target otherwise intercepts drags at the centre.
+        const panTarget = document.createElement("span");
+        panTarget.slot = "pan-target";
+        panTarget.hidden = true;
+        model.append(panTarget);
         model.setAttribute("disable-tap", "");
         model.setAttribute("interaction-prompt", "none");
         model.setAttribute("touch-action", "none");

@@ -30,6 +30,18 @@
             <div id="canvasArea">
                 <div id="content"></div>
                 <p id="notice" role="status"></p>
+                <div id="measurement" hidden>
+                    <svg aria-hidden="true">
+                        <path id="projection"></path>
+                        <path id="segment"></path>
+                        <circle id="start" r="3.5"></circle>
+                        <circle id="end" r="3.5"></circle>
+                        <path id="snap"></path>
+                    </svg>
+                    <span id="snap-name"></span>
+                    <output id="distance"></output>
+                    <span id="pick-hint">Укажите первую точку</span>
+                </div>
             </div>
             <div id="actions">
                 <button id="sidebar" data-icon="left" title="Вернуться к файлам"></button>
@@ -38,7 +50,15 @@
                 <a id="download" data-icon="download" title="Скачать оригинал" download hidden>Скачать</a>
                 <button id="close" data-icon="x" title="Вернуться в тур"></button>
             </div>
-            <button id="grid" type="button" aria-pressed="true" title="Скрыть метровую сетку" hidden>Сетка 1 м</button>
+            <div id="tools">
+                <button id="grid" type="button" aria-pressed="true" aria-label="Сетка 1 м" title="Скрыть метровую сетку" hidden><span>Сетка 1 м</span></button>
+                <button id="ruler" type="button" aria-pressed="false" aria-label="Линейка" title="Линейка. Выберите две точки. Shift — размер по оси" hidden>
+                    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 16 16 2l6 6L8 22Z M5 13l2 2m1-5 3 3m0-6 2 2m1-5 3 3"></path>
+                    </svg>
+                    <span>Линейка</span>
+                </button>
+            </div>
             <div id="pages" hidden>
                 <button id="backpage" data-icon="left" title="Предыдущая страница"></button>
                 <span id="paging" aria-live="polite"></span>
