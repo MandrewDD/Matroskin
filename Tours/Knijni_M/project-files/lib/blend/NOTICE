@@ -1,0 +1,8 @@
+earcut.js, earcut 3.2.5 by Mapbox (ISC, see LICENSE-earcut).
+Original ES module from package/src/earcut.js.
+https://registry.npmjs.org/earcut/-/earcut-3.2.5.tgz
+
+fzstd.js, fzstd 0.1.1 by Arjun Barrett (MIT, see LICENSE-fzstd).
+ES module from package/esm/index.mjs with the maximum Zstandard window
+reduced to 64 MiB for opening project files.
+https://registry.npmjs.org/fzstd/-/fzstd-0.1.1.tgz

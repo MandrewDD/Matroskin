@@ -1,0 +1,491 @@
+{
+  "generator": "smart-tour",
+  "version": 1,
+  "title": "Knijni_M",
+  "start": "Knijni_M_1",
+  "scenes": [
+    {
+      "id": "Knijni_M_1",
+      "title": "Knijni_M_1",
+      "image": "panoramas/0001.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_2",
+          "yaw": 159.7925564465248,
+          "pitch": 6.342783628069223,
+          "distance": 5.956493718643898
+        },
+        {
+          "target": "Knijni_M_5",
+          "yaw": 25.17601765264791,
+          "pitch": 7.347823335591311,
+          "distance": 6.068867711537333
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 180.0,
+          "pitch": 90.0,
+          "distance": 4.282043828947497
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 159.79255719432743,
+          "pitch": 39.84402329419171,
+          "distance": 7.710469302231657
+        },
+        {
+          "target": "Knijni_M_9",
+          "yaw": -39.141556042155415,
+          "pitch": 35.18724469800257,
+          "distance": 8.593672984385014
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 25.176018786738105,
+          "pitch": 40.04265076276128,
+          "distance": 7.862199431285647
+        }
+      ],
+      "preview": "previews/0001.jpg"
+    },
+    {
+      "id": "Knijni_M_2",
+      "title": "Knijni_M_2",
+      "image": "panoramas/0002.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_1",
+          "yaw": -20.207443553475198,
+          "pitch": -6.342783628069223,
+          "distance": 5.956493718643898
+        },
+        {
+          "target": "Knijni_M_3",
+          "yaw": -90.0,
+          "pitch": 0.0,
+          "distance": 6.076422367064273
+        },
+        {
+          "target": "Knijni_M_4",
+          "yaw": -30.488873198631858,
+          "pitch": 0.053898728879715675,
+          "distance": 12.768421525998773
+        },
+        {
+          "target": "Knijni_M_5",
+          "yaw": 2.682941943055349,
+          "pitch": 0.6143427954069448,
+          "distance": 11.015604615446263
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": -20.20744243994217,
+          "pitch": 31.473194782164033,
+          "distance": 6.941188553384094
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 2.6829418571283976,
+          "pitch": 21.775243695996302,
+          "distance": 11.86132167022645
+        }
+      ],
+      "preview": "previews/0002.jpg"
+    },
+    {
+      "id": "Knijni_M_3",
+      "title": "Knijni_M_3",
+      "image": "panoramas/0003.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_2",
+          "yaw": 90.0,
+          "pitch": 0.0,
+          "distance": 6.076422367064273
+        },
+        {
+          "target": "Knijni_M_4",
+          "yaw": -2.0919119984076926,
+          "pitch": 0.0625047696967927,
+          "distance": 11.010241652305753
+        },
+        {
+          "target": "Knijni_M_5",
+          "yaw": 30.9265452885706,
+          "pitch": 0.5275814342118355,
+          "distance": 12.827020954025695
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 35.96699890688184,
+          "pitch": 27.831775304876572,
+          "distance": 7.762195344066538
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 30.926541440746227,
+          "pitch": 18.934655343922206,
+          "distance": 13.560231313504827
+        }
+      ],
+      "preview": "previews/0003.jpg"
+    },
+    {
+      "id": "Knijni_M_4",
+      "title": "Knijni_M_4",
+      "image": "panoramas/0004.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_2",
+          "yaw": 59.511124546088624,
+          "pitch": -0.053900446361454066,
+          "distance": 12.768421525998773
+        },
+        {
+          "target": "Knijni_M_3",
+          "yaw": 87.90808839217607,
+          "pitch": -0.06250306962230219,
+          "distance": 11.010241652305753
+        },
+        {
+          "target": "Knijni_M_5",
+          "yaw": 0.0,
+          "pitch": 0.8691202516652022,
+          "distance": 6.9947299087848105
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 50.85844184182343,
+          "pitch": 27.21583605757903,
+          "distance": 7.897736983358777
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 59.51112324384661,
+          "pitch": 18.49104175233948,
+          "distance": 13.463492303262182
+        }
+      ],
+      "preview": "previews/0004.jpg"
+    },
+    {
+      "id": "Knijni_M_5",
+      "title": "Knijni_M_5",
+      "image": "panoramas/0005.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_1",
+          "yaw": 25.176022327050482,
+          "pitch": -7.347823056891324,
+          "distance": 6.068867711537333
+        },
+        {
+          "target": "Knijni_M_2",
+          "yaw": 2.6829468471537425,
+          "pitch": -0.6143427929430586,
+          "distance": 11.015604615446263
+        },
+        {
+          "target": "Knijni_M_3",
+          "yaw": 30.92654821825424,
+          "pitch": -0.5275814180505922,
+          "distance": 12.827020954025695
+        },
+        {
+          "target": "Knijni_M_4",
+          "yaw": 90.00000498792802,
+          "pitch": -0.8691208950278753,
+          "distance": 6.9947299087848105
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 25.176022212637843,
+          "pitch": 30.219349370956532,
+          "distance": 6.96562490826928
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 2.6829468442690456,
+          "pitch": 20.707840056685434,
+          "distance": 11.775735204365319
+        },
+        {
+          "target": "Knijni_M_8",
+          "yaw": 31.214834145548345,
+          "pitch": 17.9343338494949,
+          "distance": 13.522479097727839
+        }
+      ],
+      "preview": "previews/0005.jpg"
+    },
+    {
+      "id": "Knijni_M_6",
+      "title": "Knijni_M_6",
+      "image": "panoramas/0006.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_1",
+          "yaw": 180.0,
+          "pitch": -90.0,
+          "distance": 4.282043828947497
+        },
+        {
+          "target": "Knijni_M_2",
+          "yaw": 159.79255756005784,
+          "pitch": -31.473194782164033,
+          "distance": 6.941188553384094
+        },
+        {
+          "target": "Knijni_M_3",
+          "yaw": -144.03300109311817,
+          "pitch": -27.831775304876572,
+          "distance": 7.762195344066538
+        },
+        {
+          "target": "Knijni_M_4",
+          "yaw": -39.14155628840476,
+          "pitch": -27.21583416742919,
+          "distance": 7.897736983358777
+        },
+        {
+          "target": "Knijni_M_5",
+          "yaw": 25.17601863589861,
+          "pitch": -30.21935010215933,
+          "distance": 6.96562490826928
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 159.7925564465248,
+          "pitch": 6.342783628069223,
+          "distance": 5.956493718643898
+        },
+        {
+          "target": "Knijni_M_8",
+          "yaw": -143.52649324003602,
+          "pitch": 5.4408643624350885,
+          "distance": 6.940139957691155
+        },
+        {
+          "target": "Knijni_M_9",
+          "yaw": -39.141556751836944,
+          "pitch": 5.449790407864079,
+          "distance": 7.05526977704553
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 25.17601765264791,
+          "pitch": 7.347823335591311,
+          "distance": 6.068867711537333
+        }
+      ],
+      "preview": "previews/0006.jpg"
+    },
+    {
+      "id": "Knijni_M_7",
+      "title": "Knijni_M_7",
+      "image": "panoramas/0007.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_1",
+          "yaw": -20.20744280567257,
+          "pitch": -39.84402329419171,
+          "distance": 7.710469302231657
+        },
+        {
+          "target": "Knijni_M_4",
+          "yaw": -30.48887803219235,
+          "pitch": -18.491041888834722,
+          "distance": 13.463492303262182
+        },
+        {
+          "target": "Knijni_M_5",
+          "yaw": 2.6829418296991996,
+          "pitch": -20.707840134408762,
+          "distance": 11.775735204365319
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": -20.207443553475198,
+          "pitch": -6.342783628069223,
+          "distance": 5.956493718643898
+        },
+        {
+          "target": "Knijni_M_8",
+          "yaw": -90.0,
+          "pitch": 0.0,
+          "distance": 6.151883973395397
+        },
+        {
+          "target": "Knijni_M_9",
+          "yaw": -30.488873198631858,
+          "pitch": 0.053898728879715675,
+          "distance": 12.768421525998773
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 2.682941943055349,
+          "pitch": 0.6143427954069448,
+          "distance": 11.015604615446263
+        }
+      ],
+      "preview": "previews/0007.jpg"
+    },
+    {
+      "id": "Knijni_M_8",
+      "title": "Knijni_M_8",
+      "image": "panoramas/0008.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_5",
+          "yaw": 31.21483107569278,
+          "pitch": -17.93433439448444,
+          "distance": 13.522479097727839
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 36.473506759964,
+          "pitch": -5.4408643624350885,
+          "distance": 6.940139957691155
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 90.0,
+          "pitch": 0.0,
+          "distance": 6.151883973395397
+        },
+        {
+          "target": "Knijni_M_9",
+          "yaw": -1.699388329556509,
+          "pitch": 0.0625201415441168,
+          "distance": 11.007745413635618
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 31.214830654605105,
+          "pitch": 0.5259882384804254,
+          "distance": 12.86596465054209
+        }
+      ],
+      "preview": "previews/0008.jpg"
+    },
+    {
+      "id": "Knijni_M_9",
+      "title": "Knijni_M_9",
+      "image": "panoramas/0009.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_1",
+          "yaw": 50.85844192331141,
+          "pitch": -35.18724620182211,
+          "distance": 8.593672984385014
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 50.858442073051684,
+          "pitch": -5.449791572010919,
+          "distance": 7.05526977704553
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 59.511124546088624,
+          "pitch": -0.053900446361454066,
+          "distance": 12.768421525998773
+        },
+        {
+          "target": "Knijni_M_8",
+          "yaw": 88.30061306801267,
+          "pitch": -0.06251502640678698,
+          "distance": 11.007745413635618
+        },
+        {
+          "target": "Knijni_M_10",
+          "yaw": 0.0,
+          "pitch": 0.8691202516652022,
+          "distance": 6.9947299087848105
+        }
+      ],
+      "preview": "previews/0009.jpg"
+    },
+    {
+      "id": "Knijni_M_10",
+      "title": "Knijni_M_10",
+      "image": "panoramas/0010.png",
+      "hotspots": [
+        {
+          "target": "Knijni_M_1",
+          "yaw": 25.176020805296204,
+          "pitch": -40.04265029543176,
+          "distance": 7.862199431285647
+        },
+        {
+          "target": "Knijni_M_2",
+          "yaw": 2.682946908144767,
+          "pitch": -21.77524361445634,
+          "distance": 11.86132167022645
+        },
+        {
+          "target": "Knijni_M_3",
+          "yaw": 30.926546393449243,
+          "pitch": -18.934657340156583,
+          "distance": 13.560231313504827
+        },
+        {
+          "target": "Knijni_M_6",
+          "yaw": 25.176022327050482,
+          "pitch": -7.347823056891324,
+          "distance": 6.068867711537333
+        },
+        {
+          "target": "Knijni_M_7",
+          "yaw": 2.6829468471537425,
+          "pitch": -0.6143427929430586,
+          "distance": 11.015604615446263
+        },
+        {
+          "target": "Knijni_M_8",
+          "yaw": 31.214836496233843,
+          "pitch": -0.5259882059853195,
+          "distance": 12.86596465054209
+        },
+        {
+          "target": "Knijni_M_9",
+          "yaw": 90.00000498792802,
+          "pitch": -0.8691208950278753,
+          "distance": 6.9947299087848105
+        }
+      ],
+      "preview": "previews/0010.jpg"
+    }
+  ],
+  "catalog": "../../index.html",
+  "map": {
+    "image": "map.png",
+    "points": [
+      {
+        "id": "Knijni_M_1",
+        "x": 0.5710825473070145,
+        "y": 0.5132772270590067
+      },
+      {
+        "id": "Knijni_M_2",
+        "x": 0.6394737958908081,
+        "y": 0.8848921656608582
+      },
+      {
+        "id": "Knijni_M_3",
+        "x": 0.4362489730119705,
+        "y": 0.8848921656608582
+      },
+      {
+        "id": "Knijni_M_4",
+        "x": 0.42280741035938263,
+        "y": 0.1489124596118927
+      },
+      {
+        "id": "Knijni_M_5",
+        "x": 0.6567179560661316,
+        "y": 0.1489124596118927
+      }
+    ]
+  }
+}

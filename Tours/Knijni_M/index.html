@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' blob:; img-src 'self' blob: data:; frame-src 'self'; base-uri 'none'">
+    <title>Smart Tour</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="viewer.css?v=37ee5cc07f211b0f">
+    <script defer src="vendor/pannellum/libpannellum.js?v=37ee5cc07f211b0f"></script>
+    <script defer src="vendor/pannellum/pannellum.js?v=37ee5cc07f211b0f"></script>
+    <script defer src="viewer.js?v=37ee5cc07f211b0f"></script>
+</head>
+<body>
+    <main id="tour">
+        <div id="panorama" role="region" aria-label="Интерактивная панорама"></div>
+        <header class="scene-heading">
+            <h1 id="tour-title"><a id="catalog-link">Smart Tour</a></h1>
+            <p id="scene-title" aria-live="polite"></p>
+        </header>
+        <p id="quality-status" role="status" hidden>
+            <span class="quality-spinner" aria-hidden="true"></span>
+            Загрузка оригинала…
+        </p>
+        <button type="button" id="project-files-button" aria-haspopup="dialog"
+            aria-controls="project-dialog" hidden>Файлы проекта</button>
+        <dialog id="project-dialog" aria-label="Файлы проекта">
+            <form method="dialog"><button type="submit">Вернуться в тур</button></form>
+        </dialog>
+        <div class="lower-left">
+            <div class="status-panel">
+                <p id="status" role="status">Загрузка тура…</p>
+                <button type="button" id="return-scene" hidden>Вернуться к предыдущей панораме</button>
+                <noscript><p>Включите JavaScript для просмотра тура.</p></noscript>
+            </div>
+            <div id="map-controls" hidden>
+                <button type="button" id="toggle-map" aria-controls="tour-map" aria-expanded="true"
+                    aria-label="Скрыть карту" title="Скрыть карту"></button>
+                <div id="tour-map" role="group" aria-label="Карта тура">
+                    <img id="map-image" alt="Расположение панорам">
+                    <div id="map-points"></div>
+                </div>
+            </div>
+        </div>
+        <div id="view-controls" aria-label="Управление панорамой" role="group" hidden>
+            <button type="button" id="zoom-out" aria-label="Отдалить" title="Отдалить">−</button>
+            <button type="button" id="zoom-in" aria-label="Приблизить" title="Приблизить">+</button>
+            <button type="button" id="fullscreen" aria-label="На весь экран" title="На весь экран" hidden>
+                <span class="fullscreen-icon" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="gyro" aria-label="Гироскоп" title="Гироскоп" aria-pressed="false" hidden>Г</button>
+        </div>
+        <dialog id="destinations" aria-labelledby="destinations-title">
+            <h2 id="destinations-title">Выберите панораму</h2>
+            <div id="destination-options"></div>
+            <form method="dialog">
+                <button type="submit">Отмена</button>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>

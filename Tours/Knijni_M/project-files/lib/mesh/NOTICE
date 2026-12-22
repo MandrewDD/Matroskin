@@ -1,0 +1,12 @@
+Three.js r187, MIT, LICENSE-three
+https://registry.npmjs.org/three/-/three-0.187.0.tgz
+sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==
+Includes the vendored fflate 0.8.3, MIT, LICENSE-fflate
+https://github.com/101arrowz/fflate
+
+Smart Tour bundles OBJLoader, STLLoader, PLYLoader, USDLoader and FBXLoader
+as an ES module with esbuild 0.28.2. The worker does not open texture URLs or
+access window dimensions. USD defaults to centimetres for unspecified units.
+The OBJ and PLY loaders accept a polygon triangulation callback.
+The USDZ reader checks the total declared uncompressed size before extraction.
+See tools/build-loaders.mjs in the Smart Tour source tree for exact changes.

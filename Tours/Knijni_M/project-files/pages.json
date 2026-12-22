@@ -1,0 +1,17 @@
+---
+layout: null
+---
+{%- assign suffix_size = 'project-files/pages.json' | size -%}
+{%- assign parent_size = page.path | size | minus: suffix_size -%}
+{%- assign prefix = page.path | slice: 0, parent_size | prepend: '/' | append: 'ProjectFiles/' | replace: '//', '/' -%}
+{%- assign length = prefix | size -%}
+{%- assign comma = '' -%}
+[
+{%- for file in site.static_files -%}
+    {%- assign start = file.path | slice: 0, length -%}
+    {%- if start == prefix -%}
+        {{ comma }}{{ file.path | remove_first: prefix | jsonify }}
+        {%- assign comma = ',' -%}
+    {%- endif -%}
+{%- endfor -%}
+]

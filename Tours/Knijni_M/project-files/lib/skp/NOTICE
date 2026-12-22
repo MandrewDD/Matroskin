@@ -1,0 +1,30 @@
+OpenSKP 1.11.0
+Copyright (c) 2024-2026 Ahsan Mehmood
+MIT License, reproduced in LICENSE
+https://github.com/iamahsanmehmood/openskp
+https://registry.npmjs.org/openskp/-/openskp-1.11.0.tgz
+sha512-/IuWuQ1fFVP0JI2eLgMqVT3PxhSWnPoNd2XF57zUf52U3/5sr2xKa4ydh6bXFtA0jzVCimBGy7Nyvd288N7smA==
+
+earcut 3.2.5
+Copyright (c) 2026, Mapbox
+ISC License, reproduced in LICENSE-earcut
+https://registry.npmjs.org/earcut/-/earcut-3.2.5.tgz
+sha512-JCdBMrEv2uwB6KF3cX8SHsJNuMEY5KGrDxwYhTnLijK0TFLg6MfigJQSHAyrOMYaQk+T7FTSvlqWvW3OQZXCcA==
+
+fflate 0.8.4
+Copyright (c) 2026 Arjun Barrett
+MIT License, reproduced in LICENSE-fflate
+https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz
+sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==
+
+openskp.js is a browser ES module bundled by esbuild 0.28.2 for ES2022.
+In openskp/dist/index.mjs the final export list was limited to parseToRaw,
+buildInstancedSceneFromParsed and toInstancedGLB. Imports of flatbuffers
+used by the discarded Fragments exporter were removed. The VFF ZIP reader
+limits the total declared size of selected entries to 256 MiB. The limit
+for annotation traversal is 150000 placements and colorization is limited
+to 33554432 pixels. The adapter in ../../model/import-skp.js removes hidden
+entities before generating temporary GLB data in the browser.
+
+SHA-256 of openskp.js
+23fd1ab2b119ede558e569e6e584976c17ef183b8d6c4105a711b621d7ed88c7
