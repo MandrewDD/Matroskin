@@ -1,0 +1,26 @@
+Smart Tour uses Open CASCADE Technology for STEP and IGES geometry.
+Open CASCADE SAS and contributors, LGPL 2.1 with the Open CASCADE exception
+in LICENSE-occt and EXCEPTION-occt.
+
+occt-import-js 0.0.23 by Viktor Kovacs and contributors
+LGPL 2.1, reproduced in LICENSE
+
+Source and build instructions
+https://github.com/kovacsv/occt-import-js/tree/c2148e54b456b571238d35cac037d304053d64b2
+Open CASCADE Technology source at the corresponding occt submodule revision
+https://github.com/Open-Cascade-SAS/OCCT/tree/d2abb6d844231cb8f29be6894440874a4700e4a5
+
+Distribution
+https://registry.npmjs.org/occt-import-js/-/occt-import-js-0.0.23.tgz
+Verified npm integrity
+sha512-RFfYQXYFX5C1mB1Aywm0ShcUKzXOr/VzTnlzhBSDJOR6YCAPt1HYCzeXWg1vwwjn/cUxwqRNhhtf1dlewoZYCQ==
+
+dist/occt-import-js.wasm is unchanged. On 2026-12-18 Smart Tour added an
+ES module default export of occtimportjs to dist/occt-import-js.js and
+adapted the generated Embind and Emval bridges to use closures and globalThis.
+This avoids runtime compilation of JavaScript. These local modifications
+are available under LGPL 2.1, the same terms as the original library.
+
+Both files can be replaced locally. To rebuild with a different library,
+use the upstream WASM build script with Emscripten's -sDYNAMIC_EXECUTION=0
+and add the same export to the JS glue.
